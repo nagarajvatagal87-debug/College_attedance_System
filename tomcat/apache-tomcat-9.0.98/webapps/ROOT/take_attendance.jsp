@@ -1,5 +1,8 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.List, java.util.ArrayList, java.util.Map, java.util.HashMap" %>
 <%@ include file="db.jsp" %>
+<%@ include file="mail_helper.jsp" %>
 <%
     if (session == null || session.getAttribute("username") == null) {
         response.sendRedirect("login.jsp");
@@ -7,12 +10,13 @@
     }
 
     String username = (String) session.getAttribute("username");
+    String role = (String) session.getAttribute("role");
     String date = request.getParameter("date");
     String subject = request.getParameter("subject");
     String division = request.getParameter("division");
 
     if (division == null || division.trim().isEmpty()) {
-        division = "B";
+        division = "A";
     }
 
     if (date == null || subject == null) {
@@ -22,12 +26,38 @@
 
     String message = "";
     boolean isSaved = false;
+    List<Map<String, String>> dispatchedAlerts = new ArrayList<>();
 
     // Handle Form Submission (Save or Update)
     if (request.getParameter("save") != null) {
+        request.setCharacterEncoding("UTF-8");
         try {
+            // Load SMTP settings from college_settings
+            String smtpHost = "smtp.gmail.com";
+            String smtpPort = "587";
+            String smtpUser = "";
+            String smtpPass = "";
+            String senderName = "SmartAttend - Department of MCA";
+
+            try {
+                Statement stSettings = con.createStatement();
+                ResultSet rsS = stSettings.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+                while (rsS.next()) {
+                    String k = rsS.getString("setting_key");
+                    String v = rsS.getString("setting_value");
+                    if ("mail_smtp_host".equals(k)) smtpHost = v;
+                    if ("mail_smtp_port".equals(k)) smtpPort = v;
+                    if ("mail_sender_email".equals(k)) smtpUser = v;
+                    if ("mail_sender_password".equals(k)) smtpPass = v;
+                    if ("mail_sender_name".equals(k)) senderName = v;
+                }
+                rsS.close();
+                stSettings.close();
+            } catch (Exception e) {}
+
             PreparedStatement psStudents = con.prepareStatement(
-                "SELECT id FROM students WHERE division=? ORDER BY roll_no");
+                "SELECT id, roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language " +
+                "FROM students WHERE division=? ORDER BY roll_no");
             psStudents.setString(1, division);
             ResultSet rsStudents = psStudents.executeQuery();
 
@@ -35,8 +65,27 @@
             PreparedStatement check = con.prepareStatement(
                 "SELECT id FROM attendance WHERE date=? AND subject=? AND student_id=?");
 
+            // Prepare insert notification statement
+            PreparedStatement psNotif = con.prepareStatement(
+                "INSERT INTO parent_notifications " +
+                "(student_id, student_name, roll_no, division, parent_name, parent_email, parent_phone, language, subject, date, email_subject, message_body, channel, status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Email & SMS', ?)",
+                Statement.RETURN_GENERATED_KEYS);
+
             while (rsStudents.next()) {
                 int id = rsStudents.getInt("id");
+                int sRoll = rsStudents.getInt("roll_no");
+                String sName = rsStudents.getString("name");
+                String sDiv = rsStudents.getString("division");
+                String pNameRaw = rsStudents.getString("parent_name");
+                String pEmailRaw = rsStudents.getString("parent_email");
+                String pPhoneRaw = rsStudents.getString("parent_phone");
+                String pLang = rsStudents.getString("preferred_language") != null && !rsStudents.getString("preferred_language").isEmpty() ? rsStudents.getString("preferred_language") : "English";
+
+                String pName = (pNameRaw != null && !pNameRaw.trim().isEmpty()) ? pNameRaw.trim() : "";
+                String pEmail = (pEmailRaw != null && !pEmailRaw.trim().isEmpty()) ? pEmailRaw.trim() : "";
+                String pPhone = (pPhoneRaw != null && !pPhoneRaw.trim().isEmpty()) ? pPhoneRaw.trim() : "";
+
                 String status = request.getParameter("status_" + id);
                 if (status == null || (!status.equals("P") && !status.equals("A"))) {
                     status = "P"; // fallback default
@@ -67,7 +116,123 @@
                     ins.close();
                 }
                 rsCheck.close();
+
+                // If marked ABSENT, automatically generate multi-language alert to parents!
+                if ("A".equals(status)) {
+                    String mailSubject = "";
+                    String mailBody = "";
+
+                    if ("Kannada".equalsIgnoreCase(pLang)) {
+                        mailSubject = "ತುರ್ತು ಹಾಜರಾತಿ ಸೂಚನೆ: " + sName + " " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (" + date + ")";
+                        mailBody = (!pName.isEmpty() ? "ಗೌರವಾನ್ವಿತ " + pName + " ರವರಿಗೆ,\n\n" : "ಗೌರವಾನ್ವಿತ ಪೋಷಕರೇ (" + sName + " ರವರ ಪೋಷಕರು),\n\n") +
+                                   "ಮಾಸ್ಟರ್ ಆಫ್ ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ಸ್ (MCA) ವಿಭಾಗದಿಂದ ಪ್ರಮುಖ ಹಾಜರಾತಿ ಪ್ರಕಟಣೆ.\n" +
+                                   "ನಿಮ್ಮ ಮಗ/ಮಗಳು " + sName + " (ರೋಲ್ ನಂ: #" + sRoll + ", ವಿಭಾಗ " + sDiv + ") ದಿನಾಂಕ " + date + " ರಂದು ನಡೆದ " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (ABSENT).\n\n" +
+                                   "ವಿಶ್ವವಿದ್ಯಾಲಯದ ನಿಯಮಗಳ ಪ್ರಕಾರ, ಅಂತಿಮ ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷೆ ಬರೆಯಲು ಕನಿಷ್ಠ 75% ಹಾಜರಾತಿ ಕಡ್ಡಾಯವಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಮಗ/ಮಗಳನ್ನು ನಿಯಮಿತವಾಗಿ ತರಗತಿಗಳಿಗೆ ಹಾಜರಾಗಲು ತಿಳಿಸಿ.\n\n" +
+                                   "ಗೌರವಗಳೊಂದಿಗೆ,\nಡಾ. ಮಂಜುಳಾ ಸಂಜಯ್ ಕೋಟಿ\nವಿಭಾಗ ಮುಖ್ಯಸ್ಥರು (HOD) ಮತ್ತು ಡೀನ್\nಮಾಸ್ಟರ್ ಆಫ್ ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ಸ್ ವಿಭಾಗ";
+                    } else if ("Hindi".equalsIgnoreCase(pLang)) {
+                        mailSubject = "महत्वपूर्ण उपस्थिति सूचना: " + sName + " " + subject + " की कक्षा में अनुपस्थित (" + date + ")";
+                        mailBody = (!pName.isEmpty() ? "आदरणीय " + pName + " जी,\n\n" : "आदरणीय अभिभावक (" + sName + " के अभिभावक),\n\n") +
+                                   "मास्टर ऑफ कंप्यूटर एप्लीकेशंस (MCA) विभाग की ओर से आधिकारिक सूचना।\n" +
+                                   "आपका पाल्य " + sName + " (रोल नं: #" + sRoll + ", वर्ग " + sDiv + ") दिनांक " + date + " को " + subject + " की कक्षा में अनुपस्थित (ABSENT) रहा है।\n\n" +
+                                   "विश्वविद्यालय नियमानुसार परीक्षा में बैठने हेतु 75% उपस्थिति अनिवार्य है। कृपया ध्यान दें एवं नियमित उपस्थिति सुनिश्चित करें।\n\n" +
+                                   "सादर,\nडॉ. मंजुला संजय कोटी\nविभागाध्यक्ष एवं डीन, एमसीए विभाग";
+                    } else if ("Telugu".equalsIgnoreCase(pLang)) {
+                        mailSubject = "హాజరు నోటీసు: " + sName + " " + subject + " తరగతికి గైర్హాజరు (" + date + ")";
+                        mailBody = (!pName.isEmpty() ? "గౌరవనీయులైన " + pName + " గారికి,\n\n" : "గౌరవనీయులైన తల్లిదండ్రులకు (" + sName + "),\n\n") +
+                                   "మాస్టర్ ఆఫ్ కంప్యూటర్ అప్లికేషన్స్ (MCA) విభాగం నుండి ముఖ్యమైన సమాచారం.\n" +
+                                   "మీ విద్యార్థి " + sName + " (రోల్ నెం: #" + sRoll + ", విభాగం " + sDiv + ") తేది " + date + " నాడు " + subject + " తరగతికి గైర్హాజరు (ABSENT) అయ్యారు.\n\n" +
+                                   "పరీక్షలకు 75% కనీస హాజరు తప్పనిసరి. దయచేసి గమనించగలరు.\n\n" +
+                                   "ఇట్లు,\nడాక్టర్ మంజుల సంజయ్ కోటి\nవిభాగాధిపతి (HOD), MCA విభాగం";
+                    } else { // English Default
+                        mailSubject = "Urgent Attendance Notice: " + sName + " marked ABSENT for " + subject + " on " + date;
+                        mailBody = (!pName.isEmpty() ? "Dear " + pName + ",\n\n" : "Dear Parent / Guardian of " + sName + ",\n\n") +
+                                   "This is an official automated notification from the Department of Master of Computer Applications (MCA).\n\n" +
+                                   "Your ward " + sName + " (Roll No: #" + sRoll + ", Division " + sDiv + ") was marked ABSENT for the " + subject + " lecture held on " + date + ".\n\n" +
+                                   "As per University regulations, a minimum of 75% attendance is mandatory to be eligible for the semester examinations. Please ensure your ward attends upcoming lectures regularly.\n\n" +
+                                   "Regards,\nDr. Manjula Sanjay Koti\nHOD & Dean, Department of MCA";
+                    }
+
+                    String initialStatus = "Queued";
+                    if (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty()) {
+                        initialStatus = "Sending via Gmail SMTP...";
+                    } else if (smtpPass == null || smtpPass.trim().isEmpty()) {
+                        initialStatus = "Pending (App Password Not Set)";
+                    } else {
+                        initialStatus = "No Parent Email Registered";
+                    }
+
+                    // Save dispatch record in DB
+                    psNotif.setInt(1, id);
+                    psNotif.setString(2, sName);
+                    psNotif.setInt(3, sRoll);
+                    psNotif.setString(4, sDiv);
+                    psNotif.setString(5, pName.isEmpty() ? "Parent / Guardian" : pName);
+                    psNotif.setString(6, pEmail.isEmpty() ? "Not Registered" : pEmail);
+                    psNotif.setString(7, pPhone.isEmpty() ? "Not Registered" : pPhone);
+                    psNotif.setString(8, pLang);
+                    psNotif.setString(9, subject);
+                    psNotif.setString(10, date);
+                    psNotif.setString(11, mailSubject);
+                    psNotif.setString(12, mailBody);
+                    psNotif.setString(13, initialStatus);
+                    psNotif.executeUpdate();
+
+                    ResultSet rsNotifKey = psNotif.getGeneratedKeys();
+                    int generatedNotifId = 0;
+                    if (rsNotifKey.next()) {
+                        generatedNotifId = rsNotifKey.getInt(1);
+                    }
+                    rsNotifKey.close();
+
+                    // Real Live Email Dispatch via Gmail SMTP in background thread
+                    if (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty() && generatedNotifId > 0) {
+                        final String fHost = smtpHost;
+                        final String fPort = smtpPort;
+                        final String fUser = smtpUser;
+                        final String fPass = smtpPass;
+                        final String fFrom = senderName;
+                        final String fTo = pEmail;
+                        final String fSub = mailSubject;
+                        final String fBody = mailBody;
+                        final int fNotifId = generatedNotifId;
+
+                        new Thread(new Runnable() {
+                            public void run() {
+                                String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
+                                try {
+                                    String dbURL = System.getenv("DB_URL");
+                                    String dbU = System.getenv("DB_USER");
+                                    String dbP = System.getenv("DB_PASS");
+                                    if (dbURL == null || dbURL.isEmpty()) dbURL = "jdbc:mysql://localhost:3306/attendance_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC";
+                                    if (dbU == null || dbU.isEmpty()) dbU = "root";
+                                    if (dbP == null) dbP = "abcd";
+
+                                    Connection cAsync = DriverManager.getConnection(dbURL, dbU, dbP);
+                                    PreparedStatement psUpd = cAsync.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?");
+                                    psUpd.setString(1, "SUCCESS".equals(res) ? "Delivered to " + fTo : "Failed: " + res);
+                                    psUpd.setInt(2, fNotifId);
+                                    psUpd.executeUpdate();
+                                    psUpd.close();
+                                    cAsync.close();
+                                } catch (Exception ex) {}
+                            }
+                        }).start();
+                    }
+
+                    Map<String, String> alert = new HashMap<>();
+                    alert.put("student_name", sName);
+                    alert.put("roll_no", String.valueOf(sRoll));
+                    alert.put("parent_name", pName);
+                    alert.put("parent_email", pEmail);
+                    alert.put("parent_phone", pPhone);
+                    alert.put("language", pLang);
+                    alert.put("email_subject", mailSubject);
+                    alert.put("message_body", mailBody);
+                    alert.put("status", initialStatus);
+                    dispatchedAlerts.add(alert);
+                }
             }
+            psNotif.close();
             check.close();
             rsStudents.close();
             psStudents.close();
@@ -121,6 +286,17 @@
             font-size: 0.85rem;
             margin-right: 0.75rem;
         }
+
+        .lang-pill {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .lang-en { background: #eff6ff; color: #1e40af; }
+        .lang-kn { background: #fef3c7; color: #92400e; }
+        .lang-hi { background: #f3e8ff; color: #6b21a8; }
+        .lang-te { background: #ecfdf5; color: #065f46; }
     </style>
 </head>
 <body>
@@ -133,7 +309,7 @@
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span>College Attendance System</span>
+                <span>Master of Computer Applications (MCA)</span>
             </div>
         </a>
 
@@ -153,12 +329,13 @@
             <div class="card-body" style="padding:1.4rem 1.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
                 <div>
                     <span class="badge" style="background:#ffffff; color:var(--primary); border:1px solid #bfdbfe; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
-                        <i class="fa-solid fa-chalkboard-user"></i> Active Lecture Roll Call
+                        <i class="fa-solid fa-chalkboard-user"></i> Active MCA Roll Call
                     </span>
                     <h1 style="font-size:1.6rem; font-weight:800; margin-top:0.4rem; color:#1e3a8a;"><%= subject %></h1>
                     <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0.25rem;">
                         <i class="fa-regular fa-calendar" style="color:var(--primary);"></i> <strong>Date:</strong> <%= date %> &nbsp;|&nbsp; 
-                        <i class="fa-solid fa-users-rectangle" style="color:var(--primary);"></i> <strong>Division:</strong> <%= division %>
+                        <i class="fa-solid fa-users-rectangle" style="color:var(--primary);"></i> <strong>Division:</strong> <%= division %> &nbsp;|&nbsp;
+                        <i class="fa-solid fa-envelope-circle-check" style="color:var(--success);"></i> <strong>Auto Parent Alerts:</strong> Enabled (Multi-Language)
                     </p>
                 </div>
                 <div>
@@ -169,13 +346,53 @@
             </div>
         </div>
 
+        <!-- Success & Automated Multi-Language Parent Dispatch Banner -->
         <% if (isSaved) { %>
             <div class="card" style="background:#ecfdf5; border:1px solid #a7f3d0; padding:1.5rem; text-align:center; margin-bottom:1.5rem;">
                 <div style="font-size:2rem; color:var(--success); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check"></i></div>
                 <h3 style="color:#065f46; font-size:1.3rem; font-weight:800;"><%= message %></h3>
-                <p style="color:#047857; margin-top:0.3rem;">All records have been synchronized with the college database.</p>
+                <p style="color:#047857; margin-top:0.3rem;">All attendance records are synchronized with the MySQL database.</p>
+                
+                <% if (!dispatchedAlerts.isEmpty()) { %>
+                    <div style="margin-top:1.25rem; background:#ffffff; border:1.5px solid #bbf7d0; border-radius:12px; padding:1.25rem; text-align:left;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+                            <strong style="color:#065f46; font-size:0.95rem;">
+                                <i class="fa-solid fa-envelope-open-text" style="color:var(--primary);"></i> 
+                                Automated Parent Notices Dispatched (<%= dispatchedAlerts.size() %> Absentees)
+                            </strong>
+                            <span class="badge" style="background:#f0fdf4; color:#047857; border:1px solid #a7f3d0;">
+                                Multi-Language Email & SMS
+                            </span>
+                        </div>
+                        
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:0.75rem;">
+                            <% for (int i = 0; i < dispatchedAlerts.size(); i++) { 
+                                Map<String, String> al = dispatchedAlerts.get(i);
+                            %>
+                                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:0.75rem;">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                        <strong><%= al.get("student_name") %> (#<%= al.get("roll_no") %>)</strong>
+                                        <span class="lang-pill <%= "Kannada".equalsIgnoreCase(al.get("language")) ? "lang-kn" : ("Hindi".equalsIgnoreCase(al.get("language")) ? "lang-hi" : ("Telugu".equalsIgnoreCase(al.get("language")) ? "lang-te" : "lang-en")) %>">
+                                            <%= al.get("language") %>
+                                        </span>
+                                    </div>
+                                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.25rem;">
+                                        Parent: <%= al.get("parent_name") %> (<%= al.get("parent_phone") %>)
+                                    </div>
+                                    <div style="margin-top:0.45rem;">
+                                        <button type="button" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.2rem 0.5rem;" onclick="viewAlert(<%= i %>)">
+                                            <i class="fa-regular fa-envelope"></i> Preview Message
+                                        </button>
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+
                 <div style="margin-top:1.25rem; display:flex; justify-content:center; gap:1rem;">
                     <a href="teacher_home.jsp" class="btn btn-primary"><i class="fa-solid fa-house"></i> Return to Dashboard</a>
+                    <a href="parent_notifications.jsp" class="btn btn-outline"><i class="fa-solid fa-envelope-open-text"></i> View Dispatch Center</a>
                     <a href="teacher_report.jsp?rdate=<%= date %>&show=1" class="btn btn-outline"><i class="fa-solid fa-chart-simple"></i> View Day Report</a>
                 </div>
             </div>
@@ -201,7 +418,7 @@
             <div style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:1rem 1.25rem; border-radius:10px; margin-bottom:1.5rem; display:flex; align-items:center; gap:0.75rem; font-weight:600;">
                 <i class="fa-solid fa-circle-info" style="font-size:1.25rem;"></i>
                 <div>
-                    <strong>Editing Existing Attendance:</strong> Records have already been taken for this session. Modifying statuses below will update the existing records.
+                    <strong>Editing Existing Attendance:</strong> Records have already been taken for this session. Modifying statuses below will update records and dispatch notifications to newly marked absentees.
                 </div>
             </div>
         <% } %>
@@ -233,24 +450,25 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h2><i class="fa-solid fa-clipboard-user"></i> Student Attendance Sheet</h2>
-                    <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Tap 'P' for Present or 'A' for Absent</span>
+                    <h2><i class="fa-solid fa-clipboard-user"></i> MCA Student Attendance Sheet</h2>
+                    <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Mark 'P' for Present or 'A' for Absent (Triggers Multi-Language Parent Alert)</span>
                 </div>
                 <div class="table-responsive">
                     <table class="custom-table" id="rollCallTable">
                         <thead>
                             <tr>
-                                <th style="width: 100px;">Roll No</th>
+                                <th style="width: 80px;">Roll No</th>
                                 <th>Student Name</th>
-                                <th style="width: 120px;">Division</th>
-                                <th style="text-align: center; width: 180px;">Status</th>
+                                <th>Parent Details</th>
+                                <th style="width: 120px;">Notice Lang</th>
+                                <th style="text-align: center; width: 180px;">Roll Call Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <%
                                 int totalStudents = 0;
                                 try {
-                                    String sql = "SELECT s.id, s.roll_no, s.name, s.division, a.status " +
+                                    String sql = "SELECT s.id, s.roll_no, s.name, s.division, s.parent_name, s.parent_phone, s.preferred_language, a.status " +
                                                  "FROM students s " +
                                                  "LEFT JOIN attendance a ON s.id = a.student_id AND a.date = ? AND a.subject = ? " +
                                                  "WHERE s.division = ? " +
@@ -267,19 +485,16 @@
                                         int roll = rs.getInt("roll_no");
                                         String name = rs.getString("name");
                                         String div = rs.getString("division");
+                                        String pName = rs.getString("parent_name");
+                                        String pPhone = rs.getString("parent_phone");
+                                        String pLang = rs.getString("preferred_language") != null ? rs.getString("preferred_language") : "English";
+
                                         String status = rs.getString("status");
                                         if (status == null || status.trim().isEmpty()) {
                                             status = "P"; // default Present for quick workflow
                                         }
 
-                                        // Initials
-                                        String initials = "";
-                                        String[] parts = name.split(" ");
-                                        if (parts.length >= 2) {
-                                            initials = parts[0].substring(0, 1) + parts[1].substring(0, 1);
-                                        } else if (name.length() > 0) {
-                                            initials = name.substring(0, Math.min(2, name.length()));
-                                        }
+                                        String initials = (name.length() >= 2) ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
                             %>
                             <tr class="student-item <%= "A".equals(status) ? "is-absent" : "" %>" id="row_<%= id %>" data-name="<%= name.toLowerCase() %>" data-roll="<%= roll %>">
                                 <td>
@@ -287,12 +502,29 @@
                                 </td>
                                 <td>
                                     <div style="display:flex; align-items:center;">
-                                        <div class="student-avatar"><%= initials.toUpperCase() %></div>
-                                        <strong style="font-size:0.95rem; color:var(--text-main);"><%= name %></strong>
+                                        <div class="student-avatar"><%= initials %></div>
+                                        <div>
+                                            <strong style="font-size:0.95rem; color:var(--text-main);"><%= name %></strong>
+                                            <div style="font-size:0.75rem; color:var(--text-muted);">Div <%= div %></div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge" style="background:#f1f5f9; color:#475569;">Div <%= div %></span>
+                                    <div style="font-size:0.82rem;">
+                                        <% if (pName != null && !pName.trim().isEmpty()) { %>
+                                            <strong><%= pName %></strong>
+                                            <% if (pPhone != null && !pPhone.trim().isEmpty()) { %>
+                                                <div style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-phone" style="color:var(--success);"></i> <%= pPhone %></div>
+                                            <% } %>
+                                        <% } else { %>
+                                            <span style="color:#94a3b8; font-size:0.75rem; font-style:italic;">Not registered</span>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="lang-pill <%= "Kannada".equalsIgnoreCase(pLang) ? "lang-kn" : ("Hindi".equalsIgnoreCase(pLang) ? "lang-hi" : ("Telugu".equalsIgnoreCase(pLang) ? "lang-te" : "lang-en")) %>">
+                                        <i class="fa-solid fa-language"></i> <%= pLang %>
+                                    </span>
                                 </td>
                                 <td style="text-align: center;">
                                     <div class="attendance-toggle-group">
@@ -313,50 +545,118 @@
                                     rs.close();
                                     ps.close();
                                 } catch (Exception e) {
-                                    out.println("<tr><td colspan='4' style='color:red;'>Error loading roster: " + e.getMessage() + "</td></tr>");
+                                    out.println("<tr><td colspan='5' style='color:red;'>Error loading roster: " + e.getMessage() + "</td></tr>");
                                 }
+
+                                if (totalStudents == 0) {
                             %>
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:2.5rem; color:var(--text-muted);">
+                                    <i class="fa-solid fa-user-slash" style="font-size:2.2rem; margin-bottom:0.6rem; display:block; opacity:0.35; color:#2563eb;"></i>
+                                    <strong>No MCA students found in Division <%= division %>.</strong>
+                                    <p style="font-size:0.85rem; margin-top:0.3rem;">Please enroll students in Division <%= division %> before taking roll call.</p>
+                                    <div style="margin-top:1rem;">
+                                        <a href="manage_students.jsp" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Go to Manage Students</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% } %>
                         </tbody>
                     </table>
                 </div>
             </div>
 
             <!-- Sticky Bottom Action Bar with Real-Time Live Counters -->
-            <div class="sticky-action-bar">
-                <div class="action-bar-stats">
-                    <div class="stat-pill" style="color:var(--text-main);">
-                        <i class="fa-solid fa-users"></i> Total: <span id="counterTotal"><%= totalStudents %></span>
+            <% if (totalStudents > 0) { %>
+                <div class="sticky-action-bar">
+                    <div class="action-bar-stats">
+                        <div class="stat-pill" style="color:var(--text-main);">
+                            <i class="fa-solid fa-users"></i> Total: <span id="counterTotal"><%= totalStudents %></span>
+                        </div>
+                        <div class="stat-pill" style="color:var(--success);">
+                            <i class="fa-solid fa-circle-check"></i> Present: <span id="counterPresent">0</span>
+                        </div>
+                        <div class="stat-pill" style="color:var(--danger);">
+                            <i class="fa-solid fa-circle-xmark"></i> Absent: <span id="counterAbsent">0</span>
+                        </div>
+                        <div class="stat-pill" style="color:var(--primary); background:var(--primary-light); padding:0.35rem 0.75rem; border-radius:var(--radius-full);">
+                            <i class="fa-solid fa-chart-pie"></i> Rate: <span id="counterRate">0%</span>
+                        </div>
                     </div>
-                    <div class="stat-pill" style="color:var(--success);">
-                        <i class="fa-solid fa-circle-check"></i> Present: <span id="counterPresent">0</span>
-                    </div>
-                    <div class="stat-pill" style="color:var(--danger);">
-                        <i class="fa-solid fa-circle-xmark"></i> Absent: <span id="counterAbsent">0</span>
-                    </div>
-                    <div class="stat-pill" style="color:var(--primary); background:var(--primary-light); padding:0.35rem 0.75rem; border-radius:var(--radius-full);">
-                        <i class="fa-solid fa-chart-pie"></i> Rate: <span id="counterRate">0%</span>
+                    <div>
+                        <button type="submit" name="save" value="1" class="btn btn-primary" style="padding:0.75rem 2rem; font-size:1rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save & Dispatch Parent Alerts
+                        </button>
                     </div>
                 </div>
+            <% } %>
 
-                <div style="display:flex; gap:0.75rem; align-items:center;">
-                    <a href="teacher_home.jsp" class="btn btn-outline">Cancel</a>
-                    <button type="submit" name="save" value="1" class="btn btn-primary" style="padding:0.75rem 1.75rem; font-size:1rem;">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Attendance
-                    </button>
-                </div>
-            </div>
         </form>
 
     </main>
 
+    <!-- Modal to Preview Parent Alert -->
+    <div class="modal-overlay" id="alertModal">
+        <div class="modal-box" style="max-width:580px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-envelope-open-text" style="color:var(--primary);"></i> Dispatched Parent Notice Preview</h3>
+                <button type="button" class="modal-close" onclick="closeModal('alertModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.85rem; margin-bottom:0.75rem; font-size:0.84rem;">
+                    <div><strong>To:</strong> <span id="modalParent"></span> (<span id="modalPhone"></span>, <span id="modalEmail"></span>)</div>
+                    <div style="margin-top:0.25rem;"><strong>Student:</strong> <span id="modalStudent"></span></div>
+                    <div style="margin-top:0.25rem;"><strong>Language:</strong> <span id="modalLang" class="lang-pill lang-en"></span></div>
+                    <div style="margin-top:0.25rem;"><strong>Email Subject:</strong> <span id="modalSubject"></span></div>
+                </div>
+                <div style="white-space:pre-wrap; background:#ffffff; border:1.5px solid #bfdbfe; border-radius:8px; padding:1rem; font-size:0.88rem; line-height:1.6; color:#0f172a;" id="modalBody">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeModal('alertModal')">Close Preview</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        const alertsData = [
+            <% for (Map<String, String> al : dispatchedAlerts) { %>
+                {
+                    student: "<%= al.get("student_name").replace("\"", "\\\"") %> (#<%= al.get("roll_no") %>)",
+                    parent: "<%= al.get("parent_name").replace("\"", "\\\"") %>",
+                    email: "<%= al.get("parent_email").replace("\"", "\\\"") %>",
+                    phone: "<%= al.get("parent_phone").replace("\"", "\\\"") %>",
+                    lang: "<%= al.get("language") %>",
+                    subject: "<%= al.get("email_subject").replace("\"", "\\\"") %>",
+                    body: `<%= al.get("message_body").replace("`", "\\`") %>`
+                },
+            <% } %>
+        ];
+
+        function viewAlert(idx) {
+            if (alertsData[idx]) {
+                const item = alertsData[idx];
+                document.getElementById('modalStudent').innerText = item.student;
+                document.getElementById('modalParent').innerText = item.parent;
+                document.getElementById('modalEmail').innerText = item.email;
+                document.getElementById('modalPhone').innerText = item.phone;
+                document.getElementById('modalLang').innerText = item.lang;
+                document.getElementById('modalSubject').innerText = item.subject;
+                document.getElementById('modalBody').innerText = item.body;
+                document.getElementById('alertModal').classList.add('active');
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
         function setStatus(studentId, status) {
             const radioP = document.getElementById('p_' + studentId);
             const radioA = document.getElementById('a_' + studentId);
             const row = document.getElementById('row_' + studentId);
-            const group = row.querySelector('.attendance-toggle-group');
-            const btnP = group.querySelector('.btn-p');
-            const btnA = group.querySelector('.btn-a');
+            const btnP = row.querySelector('.btn-p');
+            const btnA = row.querySelector('.btn-a');
 
             if (status === 'P') {
                 radioP.checked = true;
@@ -373,7 +673,7 @@
         }
 
         function markAll(status) {
-            const rows = document.querySelectorAll('.student-item');
+            const rows = document.querySelectorAll('#rollCallTable tbody tr.student-item');
             rows.forEach(row => {
                 const id = row.id.replace('row_', '');
                 setStatus(id, status);
@@ -381,13 +681,14 @@
         }
 
         function updateCounters() {
-            const rows = document.querySelectorAll('.student-item');
+            const rows = document.querySelectorAll('#rollCallTable tbody tr.student-item');
             let total = rows.length;
             let present = 0;
             let absent = 0;
 
             rows.forEach(row => {
-                const radioP = row.querySelector('input[value="P"]');
+                const id = row.id.replace('row_', '');
+                const radioP = document.getElementById('p_' + id);
                 if (radioP && radioP.checked) {
                     present++;
                 } else {
@@ -395,21 +696,25 @@
                 }
             });
 
-            document.getElementById('counterTotal').innerText = total;
-            document.getElementById('counterPresent').innerText = present;
-            document.getElementById('counterAbsent').innerText = absent;
+            const rate = total > 0 ? Math.round((present / total) * 100) : 0;
 
-            let rate = (total > 0) ? ((present / total) * 100).toFixed(1) : 0;
-            document.getElementById('counterRate').innerText = rate + '%';
+            const elTotal = document.getElementById('counterTotal');
+            const elPresent = document.getElementById('counterPresent');
+            const elAbsent = document.getElementById('counterAbsent');
+            const elRate = document.getElementById('counterRate');
+
+            if (elTotal) elTotal.innerText = total;
+            if (elPresent) elPresent.innerText = present;
+            if (elAbsent) elAbsent.innerText = absent;
+            if (elRate) elRate.innerText = rate + '%';
         }
 
         function filterRollCall() {
             const query = document.getElementById('filterStudent').value.toLowerCase().trim();
-            const rows = document.querySelectorAll('.student-item');
-
+            const rows = document.querySelectorAll('#rollCallTable tbody tr.student-item');
             rows.forEach(row => {
-                const name = row.getAttribute('data-name');
-                const roll = row.getAttribute('data-roll');
+                const name = row.getAttribute('data-name') || '';
+                const roll = row.getAttribute('data-roll') || '';
                 if (name.includes(query) || roll.includes(query)) {
                     row.style.display = '';
                 } else {
@@ -418,7 +723,7 @@
             });
         }
 
-        // Initialize counters on page load
+        // Initialize counters on load
         document.addEventListener('DOMContentLoaded', updateCounters);
     </script>
 </body>

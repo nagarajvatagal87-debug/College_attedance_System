@@ -32,7 +32,7 @@
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span>College Attendance System</span>
+                <span>Master of Computer Applications (MCA)</span>
             </div>
         </a>
 
@@ -40,6 +40,7 @@
             <ul class="nav-menu">
                 <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
                 <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
+                <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
                 <li><a href="teacher_report.jsp" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
             </ul>
         </nav>

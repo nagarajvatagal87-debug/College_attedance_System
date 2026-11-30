@@ -1,25 +1,20 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.List, java.util.ArrayList, java.util.Map, java.util.HashMap" %>
 <%@ include file="db.jsp" %>
 <%
 String message = "";
 
+// 1. Authenticate strictly from the database (ZERO hardcoding)
 if (request.getParameter("login") != null) {
     String username = request.getParameter("username") != null ? request.getParameter("username").trim() : "";
     String password = request.getParameter("password") != null ? request.getParameter("password").trim() : "";
 
     try {
-        if ("principal".equalsIgnoreCase(username) && "54321".equals(password)) {
-            session.setAttribute("username", username);
-            session.setAttribute("role", "principal");
-            response.sendRedirect("principal_panel.jsp");
-            return;
-        }
-
         if (con == null) {
             message = "Database service unavailable. Please check database connection.";
         } else {
-            String sql = "SELECT id, role FROM users WHERE username=? AND password=?";
+            String sql = "SELECT id, username, role, full_name, department FROM users WHERE username=? AND password=?";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setString(1, username);
                 ps.setString(2, password);
@@ -27,41 +22,84 @@ if (request.getParameter("login") != null) {
                     if (rs.next()) {
                         String role = rs.getString("role");
                         int userId = rs.getInt("id");
+                        String fullName = rs.getString("full_name");
+                        String dept = rs.getString("department");
+
                         session.setAttribute("username", username);
                         session.setAttribute("userid", userId);
                         session.setAttribute("role", role);
+                        session.setAttribute("full_name", fullName != null ? fullName : username);
+                        session.setAttribute("department", dept != null ? dept : "Master of Computer Applications");
 
-                        if ("teacher".equalsIgnoreCase(role)) {
-                            response.sendRedirect("teacher_home.jsp");
+                        if ("principal".equalsIgnoreCase(role)) {
+                            response.sendRedirect("principal_panel.jsp");
                         } else if ("student".equalsIgnoreCase(role)) {
                             response.sendRedirect("student_home.jsp");
-                        } else if ("principal".equalsIgnoreCase(role)) {
-                            response.sendRedirect("principal_panel.jsp");
                         } else {
                             response.sendRedirect("teacher_home.jsp");
                         }
                         return;
                     } else {
-                        message = "Invalid username or password. Please try again.";
+                        message = "Invalid username or password. Please verify credentials.";
                     }
                 }
             }
         }
     } catch (Exception e) {
-        message = "Login failed: " + e.getMessage();
+        message = "Login error: " + e.getMessage();
     }
 }
+
+// 2. Dynamically load department details, subjects, and faculty from the database
+String deptName = "Master of Computer Applications";
+String deptCode = "MCA";
+String adminName = "Dr. Manjula Sanjay Koti";
+int countSubjects = 0;
+int countFaculty = 0;
+int countStudents = 0;
+
+List<String> subjectList = new ArrayList<>();
+
+try {
+    if (con != null) {
+        Statement st = con.createStatement();
+        ResultSet rsSet = st.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+        while (rsSet.next()) {
+            String k = rsSet.getString("setting_key");
+            String v = rsSet.getString("setting_value");
+            if ("department_name".equals(k)) deptName = v;
+            if ("department_code".equals(k)) deptCode = v;
+            if ("admin_name".equals(k)) adminName = v;
+        }
+        rsSet.close();
+
+        ResultSet rsSub = st.executeQuery("SELECT subject_name FROM subjects ORDER BY subject_name");
+        while (rsSub.next()) {
+            subjectList.add(rsSub.getString("subject_name"));
+        }
+        rsSub.close();
+        countSubjects = subjectList.size();
+
+        ResultSet rsFacCount = st.executeQuery("SELECT COUNT(*) FROM users WHERE role='teacher'");
+        if (rsFacCount.next()) countFaculty = rsFacCount.getInt(1);
+        rsFacCount.close();
+
+        ResultSet rsStuCount = st.executeQuery("SELECT COUNT(*) FROM students");
+        if (rsStuCount.next()) countStudents = rsStuCount.getInt(1);
+        rsStuCount.close();
+        st.close();
+    }
+} catch (Exception e) {}
 %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartAttend - College Attendance Management System</title>
+    <title>SmartAttend - <%= deptName %> Portal</title>
     <link rel="stylesheet" href="style.css?v=<%= System.currentTimeMillis() %>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        /* Ambient Institutional Page Styling with Soft Light Mesh */
         body {
             background-color: #f1f5f9;
             background-image: 
@@ -77,7 +115,6 @@ if (request.getParameter("login") != null) {
             color: #0f172a;
         }
 
-        /* Top Institutional Banner */
         .top-inst-bar {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(8px);
@@ -125,14 +162,13 @@ if (request.getParameter("login") != null) {
             box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
         }
 
-        /* Showcase Layout Container */
         .portal-container {
-            max-width: 1200px;
+            max-width: 1220px;
             width: 94%;
             margin: auto;
             padding: 2.25rem 0 3rem;
             display: grid;
-            grid-template-columns: 1.15fr 0.95fr;
+            grid-template-columns: 1.18fr 0.92fr;
             gap: 2.75rem;
             align-items: center;
         }
@@ -150,12 +186,11 @@ if (request.getParameter("login") != null) {
             }
         }
 
-        /* Left Showcase Column */
         .showcase-brand {
             display: flex;
             align-items: center;
             gap: 1rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem;
         }
 
         .brand-icon-box {
@@ -187,20 +222,61 @@ if (request.getParameter("login") != null) {
             -webkit-text-fill-color: transparent;
         }
 
+        .dept-banner-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #ddd6fe;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-top: 0.4rem;
+        }
+
         .showcase-subtitle {
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             color: #475569;
             line-height: 1.6;
-            margin: 0.85rem 0 1.5rem;
+            margin: 0.85rem 0 1.25rem;
             font-weight: 500;
         }
 
-        /* Structured Light-Colored Feature Cards */
+        /* Subjects pill cloud */
+        .subjects-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .sub-pill {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .sub-pill i {
+            color: #2563eb;
+            font-size: 0.75rem;
+        }
+
+        /* 4 Structured Light Feature Cards */
         .features-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: 0.9rem;
+            margin-bottom: 1.35rem;
         }
 
         @media (max-width: 600px) {
@@ -210,12 +286,12 @@ if (request.getParameter("login") != null) {
         }
 
         .feature-card {
-            padding: 1.1rem 1.15rem;
+            padding: 1rem 1.1rem;
             border-radius: 14px;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
-            gap: 0.45rem;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
         }
 
         .feature-card:hover {
@@ -223,38 +299,25 @@ if (request.getParameter("login") != null) {
             box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
         }
 
-        /* Card Light Color Variants with Defined Crisp Borders */
-        .feature-card.f-blue {
-            background: #f0f7ff;
-            border: 1.5px solid #bfdbfe;
-        }
-        .feature-card.f-purple {
-            background: #faf5ff;
-            border: 1.5px solid #e9d5ff;
-        }
-        .feature-card.f-green {
-            background: #f0fdf4;
-            border: 1.5px solid #bbf7d0;
-        }
-        .feature-card.f-amber {
-            background: #fffdf5;
-            border: 1.5px solid #fde68a;
-        }
+        .feature-card.f-blue { background: #f0f7ff; border: 1.5px solid #bfdbfe; }
+        .feature-card.f-purple { background: #faf5ff; border: 1.5px solid #e9d5ff; }
+        .feature-card.f-green { background: #f0fdf4; border: 1.5px solid #bbf7d0; }
+        .feature-card.f-amber { background: #fffdf5; border: 1.5px solid #fde68a; }
 
         .feature-card-header {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.6rem;
         }
 
         .feature-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             flex-shrink: 0;
             background: #ffffff;
         }
@@ -265,20 +328,19 @@ if (request.getParameter("login") != null) {
         .f-amber .feature-icon { color: #d97706; border: 1px solid #fde68a; }
 
         .feature-card h3 {
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: #0f172a;
             margin: 0;
         }
 
         .feature-card p {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #475569;
             line-height: 1.45;
             margin: 0;
         }
 
-        /* Campus Stats Ribbon */
         .stats-ribbon {
             background: #ffffff;
             border: 1.5px solid #cbd5e1;
@@ -326,7 +388,7 @@ if (request.getParameter("login") != null) {
             text-transform: uppercase;
         }
 
-        /* Right Column: Interactive Login Box */
+        /* Right Column Login Card */
         .login-card {
             background: #ffffff;
             border: 1.5px solid #cbd5e1;
@@ -343,11 +405,10 @@ if (request.getParameter("login") != null) {
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Top Accent Card Header with Soft Light Blue */
         .login-card-top {
             background: #f0f7ff;
             border-bottom: 1.5px solid #bfdbfe;
-            padding: 1.5rem 1.75rem 1.25rem;
+            padding: 1.4rem 1.75rem 1.2rem;
             text-align: center;
         }
 
@@ -364,7 +425,7 @@ if (request.getParameter("login") != null) {
             letter-spacing: 0.05em;
             padding: 0.25rem 0.75rem;
             border-radius: 9999px;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.55rem;
         }
 
         .login-card-top h2 {
@@ -383,17 +444,16 @@ if (request.getParameter("login") != null) {
         }
 
         .login-card-body {
-            padding: 1.6rem 1.75rem 1.85rem;
+            padding: 1.5rem 1.75rem 1.75rem;
         }
 
-        /* Segmented Role Navigation Tabs */
         .role-tabs {
             display: flex;
             background: #f1f5f9;
             border: 1.5px solid #cbd5e1;
             padding: 4px;
             border-radius: 12px;
-            margin-bottom: 1.4rem;
+            margin-bottom: 1.35rem;
             gap: 4px;
         }
 
@@ -423,95 +483,6 @@ if (request.getParameter("login") != null) {
             border: 1px solid #bfdbfe;
         }
 
-        .role-tab-btn:hover:not(.active) {
-            color: #1e3a8a;
-        }
-
-        /* 1-Click Interactive Demo Cards in Pastel Colors */
-        .demo-sandbox-block {
-            margin-bottom: 1.4rem;
-        }
-
-        .demo-sandbox-title {
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-bottom: 0.55rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .demo-cards-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.65rem;
-        }
-
-        .demo-login-card {
-            padding: 0.7rem 0.8rem;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
-            position: relative;
-        }
-
-        .demo-login-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.06);
-        }
-
-        .demo-login-card.demo-teacher {
-            background: #eff6ff;
-            border: 1.5px solid #93c5fd;
-        }
-        .demo-login-card.demo-teacher:hover {
-            border-color: #3b82f6;
-            background: #dbeafe;
-        }
-
-        .demo-login-card.demo-principal {
-            background: #faf5ff;
-            border: 1.5px solid #d8b4fe;
-        }
-        .demo-login-card.demo-principal:hover {
-            border-color: #8b5cf6;
-            background: #f3e8ff;
-        }
-
-        .demo-card-role {
-            font-size: 0.78rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .demo-teacher .demo-card-role { color: #1e40af; }
-        .demo-principal .demo-card-role { color: #6b21a8; }
-
-        .demo-card-cred {
-            font-size: 0.72rem;
-            color: #475569;
-            margin-top: 0.2rem;
-            font-family: monospace;
-            font-weight: 700;
-        }
-
-        .demo-card-action {
-            margin-top: 0.4rem;
-            font-size: 0.7rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        .demo-teacher .demo-card-action { color: #2563eb; }
-        .demo-principal .demo-card-action { color: #7c3aed; }
-
-        /* Form Inputs */
         .input-floating-group {
             position: relative;
             margin-bottom: 1.15rem;
@@ -558,11 +529,6 @@ if (request.getParameter("login") != null) {
             font-size: 0.95rem;
         }
 
-        .pwd-eye-btn:hover {
-            color: #0f172a;
-        }
-
-        /* Sign In Button */
         .btn-portal-submit {
             width: 100%;
             padding: 0.9rem;
@@ -589,7 +555,6 @@ if (request.getParameter("login") != null) {
             box-shadow: 0 12px 22px -4px rgba(37, 99, 235, 0.5);
         }
 
-        /* Student Portal Link Card in Soft Pastel Mint */
         .student-portal-banner {
             margin-top: 1.25rem;
             padding: 0.85rem 1rem;
@@ -610,29 +575,6 @@ if (request.getParameter("login") != null) {
             transform: translateY(-1px);
         }
 
-        .sp-info {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-
-        .sp-info i {
-            font-size: 1.2rem;
-            color: #059669;
-        }
-
-        .sp-text strong {
-            display: block;
-            font-size: 0.84rem;
-            font-weight: 800;
-        }
-
-        .sp-text span {
-            font-size: 0.74rem;
-            color: #047857;
-        }
-
-        /* Alert Notification */
         .login-alert {
             background: #fff1f2;
             border: 1.5px solid #fecdd3;
@@ -647,7 +589,6 @@ if (request.getParameter("login") != null) {
             gap: 0.55rem;
         }
 
-        /* Institutional Footer */
         .inst-footer {
             margin-top: auto;
             background: #ffffff;
@@ -665,19 +606,19 @@ if (request.getParameter("login") != null) {
     <div class="top-inst-bar">
         <div class="top-inst-left">
             <i class="fa-solid fa-building-columns" style="color:#2563eb;"></i>
-            <span>SmartAttend Higher Education ERP</span>
-            <span class="top-inst-badge">Accredited Academic Solution</span>
+            <span>Department of <%= deptName %></span>
+            <span class="top-inst-badge"><%= deptCode %> Academic Portal</span>
         </div>
         <div class="top-inst-right">
-            <span><i class="fa-regular fa-calendar-check" style="color:#2563eb;"></i> Academic Session: 2026–2027</span>
-            <span><span class="status-dot"></span> System Live & Operational</span>
+            <span><i class="fa-solid fa-user-shield" style="color:#7c3aed;"></i> Admin: <strong><%= adminName %></strong></span>
+            <span><span class="status-dot"></span> System Live • Session 2026–2027</span>
         </div>
     </div>
 
     <!-- Main Showcase & Authentication Container -->
     <div class="portal-container">
         
-        <!-- Left Column: College Pitch & Light Feature Cards -->
+        <!-- Left Column: Department Overview & Dynamic Subjects -->
         <div class="showcase-column">
             
             <div class="showcase-brand">
@@ -686,98 +627,98 @@ if (request.getParameter("login") != null) {
                 </div>
                 <div class="showcase-title-block">
                     <h1>Smart<span>Attend</span></h1>
-                    <span style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.04em;">College Attendance & Academic Intelligence Suite</span>
+                    <div class="dept-banner-chip">
+                        <i class="fa-solid fa-chalkboard"></i> <%= deptName %> (<%= deptCode %>)
+                    </div>
                 </div>
             </div>
 
             <p class="showcase-subtitle">
-                An institutional-grade attendance system engineered for colleges and universities. Eliminates proxy marking, automates the mandatory 75% university eligibility compliance, and empowers faculty with 1-click batch roll-call.
+                Official attendance & academic management system for the <strong>Master of Computer Applications</strong>. Empowering course faculty with 1-click batch roll-call, real-time university eligibility compliance, and departmental analytics under <strong><%= adminName %></strong>.
             </p>
 
-            <!-- 4 Structured Light-Colored Cards with Crisp Borders -->
+            <!-- Dynamic MCA Subjects Cloud -->
+            <div style="margin-bottom:0.45rem; font-size:0.76rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">
+                <i class="fa-solid fa-book-open" style="color:#2563eb;"></i> Active MCA Curriculum Courses:
+            </div>
+            <div class="subjects-cloud">
+                <% for (String sub : subjectList) { %>
+                    <span class="sub-pill"><i class="fa-solid fa-circle-check"></i> <%= sub %></span>
+                <% } %>
+            </div>
+
+            <!-- 4 Structured Light Feature Cards -->
             <div class="features-grid">
                 
-                <!-- Card 1: Soft Light Blue -->
                 <div class="feature-card f-blue">
                     <div class="feature-card-header">
-                        <div class="feature-icon">
-                            <i class="fa-solid fa-list-check"></i>
-                        </div>
+                        <div class="feature-icon"><i class="fa-solid fa-list-check"></i></div>
                         <h3>1-Click Rapid Roll Call</h3>
                     </div>
-                    <p>Batch 'Mark All Present', toggle P/A status pills with real-time present count, and instant division filters.</p>
+                    <p>Instant batch attendance for MCA lectures, quick P/A status toggles, and live headcount counter.</p>
                 </div>
 
-                <!-- Card 2: Soft Light Purple -->
                 <div class="feature-card f-purple">
                     <div class="feature-card-header">
-                        <div class="feature-icon">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </div>
-                        <h3>Dean & Principal Analytics</h3>
+                        <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3>Department Analytics</h3>
                     </div>
-                    <p>Monthly attendance trends via Chart.js, department metrics, and 1-click Whole-Day Absentee alert dispatch.</p>
+                    <p>Executive reporting for <strong><%= adminName %></strong>, monthly trend charts, and absentee alerts.</p>
                 </div>
 
-                <!-- Card 3: Soft Light Green -->
                 <div class="feature-card f-green">
                     <div class="feature-card-header">
-                        <div class="feature-icon">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
-                        <h3>75% University Compliance</h3>
+                        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3>75% University Gauge</h3>
                     </div>
-                    <p>Automated exam hall ticket eligibility tracker with instant deficit calculations and student self-service.</p>
+                    <p>Automated criteria tracking ensuring students satisfy mandatory exam hall ticket thresholds.</p>
                 </div>
 
-                <!-- Card 4: Soft Light Amber -->
                 <div class="feature-card f-amber">
                     <div class="feature-card-header">
-                        <div class="feature-icon">
-                            <i class="fa-solid fa-users-gear"></i>
-                        </div>
-                        <h3>Student Lifecycle Control</h3>
+                        <div class="feature-icon"><i class="fa-solid fa-users-gear"></i></div>
+                        <h3>Student Roster Control</h3>
                     </div>
-                    <p>Enroll, update, or remove students across divisions with live per-student attendance rate calculation.</p>
+                    <p>Enroll, manage, and filter MCA student lists across divisions with real-time attendance ledgers.</p>
                 </div>
 
             </div>
 
-            <!-- Campus Statistics Ribbon -->
+            <!-- Live Department Statistics Ribbon -->
             <div class="stats-ribbon">
                 <div class="stat-item">
-                    <div class="stat-item-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="stat-item-icon"><i class="fa-solid fa-book-bookmark"></i></div>
                     <div class="stat-item-text">
-                        <strong>50+ Real Students</strong>
-                        <span>Div A & Div B</span>
+                        <strong><%= countSubjects %> Subjects</strong>
+                        <span>MCA Syllabus</span>
                     </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-item-icon" style="background:#faf5ff; color:#7c3aed; border-color:#ddd6fe;"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="stat-item-icon" style="background:#faf5ff; color:#7c3aed; border-color:#ddd6fe;"><i class="fa-solid fa-chalkboard-user"></i></div>
                     <div class="stat-item-text">
-                        <strong>6 Core Subjects</strong>
-                        <span>CS Engineering</span>
+                        <strong><%= countFaculty %> Faculty</strong>
+                        <span>Active Staff</span>
                     </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-item-icon" style="background:#f0fdf4; color:#059669; border-color:#a7f3d0;"><i class="fa-solid fa-database"></i></div>
+                    <div class="stat-item-icon" style="background:#f0fdf4; color:#059669; border-color:#a7f3d0;"><i class="fa-solid fa-user-graduate"></i></div>
                     <div class="stat-item-text">
-                        <strong>2,000+ Logs</strong>
-                        <span>Verified History</span>
+                        <strong><%= countStudents %> Students</strong>
+                        <span>Class Roster</span>
                     </div>
                 </div>
                 <div class="stat-item">
                     <div class="stat-item-icon" style="background:#fffdf5; color:#d97706; border-color:#fde68a;"><i class="fa-solid fa-circle-check"></i></div>
                     <div class="stat-item-text">
-                        <strong>99.9% Uptime</strong>
-                        <span>Accredited ERP</span>
+                        <strong>DB Live</strong>
+                        <span>MySQL 8.0</span>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- Right Column: Interactive Sign In Card with Light Pastel Sandbox -->
+        <!-- Right Column: Interactive Sign In Card with Dynamic Database Demos -->
         <div class="login-column">
             
             <div class="login-card">
@@ -786,8 +727,8 @@ if (request.getParameter("login") != null) {
                     <div class="login-card-badge">
                         <i class="fa-solid fa-shield-check"></i> Staff & Administration Access
                     </div>
-                    <h2>Faculty & Dean Portal</h2>
-                    <p>Enter your institutional credentials to manage classroom attendance</p>
+                    <h2><%= deptCode %> Portal Sign In</h2>
+                    <p>Authorized access for Faculty & Administration</p>
                 </div>
 
                 <div class="login-card-body">
@@ -802,38 +743,6 @@ if (request.getParameter("login") != null) {
                         </a>
                     </div>
 
-                    <!-- 1-Click Interactive Demo Cards in Light Pastel Colors -->
-                    <div class="demo-sandbox-block">
-                        <div class="demo-sandbox-title">
-                            <i class="fa-solid fa-bolt" style="color:#d97706;"></i> 1-Click Demo Quick Fill:
-                        </div>
-                        <div class="demo-cards-row">
-                            
-                            <!-- Teacher Demo Card (Pastel Blue) -->
-                            <div class="demo-login-card demo-teacher" onclick="fillDemo('teacher1', '12345')">
-                                <div class="demo-card-role">
-                                    <i class="fa-solid fa-chalkboard-user"></i> Faculty Account
-                                </div>
-                                <div class="demo-card-cred">user: teacher1 | 12345</div>
-                                <div class="demo-card-action">
-                                    <i class="fa-solid fa-circle-arrow-right"></i> Auto-Fill Faculty
-                                </div>
-                            </div>
-
-                            <!-- Principal Demo Card (Pastel Purple) -->
-                            <div class="demo-login-card demo-principal" onclick="fillDemo('principal', '54321')">
-                                <div class="demo-card-role">
-                                    <i class="fa-solid fa-crown"></i> Principal / Dean
-                                </div>
-                                <div class="demo-card-cred">user: principal | 54321</div>
-                                <div class="demo-card-action">
-                                    <i class="fa-solid fa-circle-arrow-right"></i> Auto-Fill Dean
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
                     <!-- Error Alert -->
                     <% if (!message.isEmpty()) { %>
                         <div class="login-alert">
@@ -845,7 +754,7 @@ if (request.getParameter("login") != null) {
                     <!-- Main Login Form -->
                     <form method="post">
                         <div class="input-floating-group">
-                            <input type="text" name="username" id="username" placeholder="Username (e.g. teacher1, principal)" required autocomplete="username">
+                            <input type="text" name="username" id="username" placeholder="Username (e.g. manjula, priya, ushashree)" required autocomplete="username">
                             <i class="fa-solid fa-user field-icon"></i>
                         </div>
 
@@ -858,17 +767,17 @@ if (request.getParameter("login") != null) {
                         </div>
 
                         <button type="submit" name="login" value="1" class="btn-portal-submit">
-                            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Account
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Portal
                         </button>
                     </form>
 
-                    <!-- Student Portal Direct Link Banner (Pastel Green) -->
+                    <!-- Student Portal Link Banner -->
                     <a href="student_login.jsp" class="student-portal-banner">
-                        <div class="sp-info">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                            <div class="sp-text">
-                                <strong>Are you a Student?</strong>
-                                <span>Check your 75% attendance ledger (e.g. Nagaraj Vatagal #52)</span>
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            <i class="fa-solid fa-graduation-cap" style="font-size:1.2rem; color:#059669;"></i>
+                            <div>
+                                <strong style="display:block; font-size:0.84rem;">Student Self-Service Portal</strong>
+                                <span style="font-size:0.74rem; color:#047857;">Check attendance ledger & 75% exam eligibility</span>
                             </div>
                         </div>
                         <i class="fa-solid fa-arrow-right" style="color:#059669;"></i>
@@ -884,15 +793,10 @@ if (request.getParameter("login") != null) {
 
     <!-- Institutional Footer -->
     <footer class="inst-footer">
-        <strong>SmartAttend College ERP</strong> • Institutional Academic Attendance System • Certified for Higher Education Institutions • Session 2026–2027
+        <strong>SmartAttend Academic ERP</strong> • Department of <%= deptName %> • Head of Dept / Admin: <strong><%= adminName %></strong> • Session 2026–2027
     </footer>
 
     <script>
-        function fillDemo(username, password) {
-            document.getElementById('username').value = username;
-            document.getElementById('password').value = password;
-        }
-
         function togglePasswordVisibility() {
             const pwd = document.getElementById('password');
             const icon = document.getElementById('pwdToggleIcon');

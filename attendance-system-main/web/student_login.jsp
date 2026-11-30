@@ -402,88 +402,6 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
             color: #064e3b;
         }
 
-        .demo-sandbox-block {
-            margin-bottom: 1.4rem;
-        }
-
-        .demo-sandbox-title {
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-bottom: 0.55rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .demo-cards-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.65rem;
-        }
-
-        .demo-login-card {
-            padding: 0.7rem 0.8rem;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
-        }
-
-        .demo-login-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.06);
-        }
-
-        .demo-login-card.demo-student-main {
-            background: #f0fdf4;
-            border: 1.5px solid #86efac;
-        }
-        .demo-login-card.demo-student-main:hover {
-            border-color: #10b981;
-            background: #dcfce7;
-        }
-
-        .demo-login-card.demo-student-alt {
-            background: #eff6ff;
-            border: 1.5px solid #93c5fd;
-        }
-        .demo-login-card.demo-student-alt:hover {
-            border-color: #3b82f6;
-            background: #dbeafe;
-        }
-
-        .demo-card-role {
-            font-size: 0.78rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .demo-student-main .demo-card-role { color: #065f46; }
-        .demo-student-alt .demo-card-role { color: #1e40af; }
-
-        .demo-card-cred {
-            font-size: 0.72rem;
-            color: #475569;
-            margin-top: 0.2rem;
-            font-family: monospace;
-            font-weight: 700;
-        }
-
-        .demo-card-action {
-            margin-top: 0.4rem;
-            font-size: 0.7rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        .demo-student-main .demo-card-action { color: #059669; }
-        .demo-student-alt .demo-card-action { color: #2563eb; }
-
         .input-floating-group {
             position: relative;
             margin-bottom: 1.15rem;
@@ -619,8 +537,8 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
     <div class="top-inst-bar">
         <div class="top-inst-left">
             <i class="fa-solid fa-graduation-cap" style="color:#059669;"></i>
-            <span>SmartAttend Student Self-Service Portal</span>
-            <span class="top-inst-badge">Accredited Academic Suite</span>
+            <span>Department of Master of Computer Applications (MCA)</span>
+            <span class="top-inst-badge">MCA Student Portal</span>
         </div>
         <div class="top-inst-right">
             <span><i class="fa-regular fa-calendar-check" style="color:#059669;"></i> Session: 2026–2027</span>
@@ -670,7 +588,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                         </div>
                         <h3>Subject Breakdown</h3>
                     </div>
-                    <p>Track attendance per subject: Data Structures, Database Systems, Computer Networks, OS, and Java.</p>
+                    <p>Track attendance per subject: Deep Learning, Generative AI, DevOps, Cloud Essentials, Full Stack, Software Testing, Cyber Security.</p>
                 </div>
 
                 <!-- Card 3: Soft Light Purple -->
@@ -702,7 +620,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                 <div class="stat-item">
                     <div class="stat-item-icon"><i class="fa-solid fa-users"></i></div>
                     <div class="stat-item-text">
-                        <strong>50+ Students</strong>
+                        <strong>MCA Roster</strong>
                         <span>Class Roster</span>
                     </div>
                 </div>
@@ -710,7 +628,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                     <div class="stat-item-icon" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;"><i class="fa-solid fa-door-open"></i></div>
                     <div class="stat-item-text">
                         <strong>Divisions A & B</strong>
-                        <span>CS Department</span>
+                        <span>MCA Department</span>
                     </div>
                 </div>
                 <div class="stat-item">
@@ -756,38 +674,6 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                         </a>
                     </div>
 
-                    <!-- 1-Click Interactive Demo Student Cards in Light Pastel Colors -->
-                    <div class="demo-sandbox-block">
-                        <div class="demo-sandbox-title">
-                            <i class="fa-solid fa-bolt" style="color:#059669;"></i> 1-Click Demo Quick Fill:
-                        </div>
-                        <div class="demo-cards-row">
-                            
-                            <!-- Student 1: Nagaraj Vatagal (Roll #52, Div A) -->
-                            <div class="demo-login-card demo-student-main" onclick="fillStudentDemo('52', 'A')">
-                                <div class="demo-card-role">
-                                    <i class="fa-solid fa-star" style="color:#f59e0b;"></i> Nagaraj Vatagal
-                                </div>
-                                <div class="demo-card-cred">Roll #52 | Division A</div>
-                                <div class="demo-card-action">
-                                    <i class="fa-solid fa-circle-arrow-right"></i> Auto-Fill Nagaraj
-                                </div>
-                            </div>
-
-                            <!-- Student 2: Aarav Sharma (Roll #1, Div A) -->
-                            <div class="demo-login-card demo-student-alt" onclick="fillStudentDemo('1', 'A')">
-                                <div class="demo-card-role">
-                                    <i class="fa-solid fa-user-check"></i> Aarav Sharma
-                                </div>
-                                <div class="demo-card-cred">Roll #1 | Division A</div>
-                                <div class="demo-card-action">
-                                    <i class="fa-solid fa-circle-arrow-right"></i> Auto-Fill Aarav
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
                     <!-- Error Alert -->
                     <% if (!message.isEmpty()) { %>
                         <div class="login-alert">
@@ -805,8 +691,8 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
 
                         <div class="input-floating-group">
                             <select name="division" id="division" required>
-                                <option value="A" selected>Division A (Class CS-A)</option>
-                                <option value="B">Division B (Class CS-B)</option>
+                                <option value="A" selected>Division A (MCA Section A)</option>
+                                <option value="B">Division B (MCA Section B)</option>
                             </select>
                             <i class="fa-solid fa-layer-group field-icon"></i>
                         </div>
@@ -840,12 +726,5 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
     <footer class="inst-footer">
         <strong>SmartAttend College ERP</strong> • Student Self-Service Attendance Ledger • Academic Session 2026–2027
     </footer>
-
-    <script>
-        function fillStudentDemo(roll, div) {
-            document.getElementById('roll_no').value = roll;
-            document.getElementById('division').value = div;
-        }
-    </script>
 </body>
 </html>
