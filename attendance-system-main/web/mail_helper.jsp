@@ -38,8 +38,9 @@
 
                 Transport.send(message);
                 return "SUCCESS";
-            } catch (Exception ex) {
-                return "SMTP Error: " + ex.getMessage();
+            } catch (Throwable ex) {
+                String msg = ex.getMessage();
+                return "SMTP Error: " + (msg != null ? msg.replaceAll("\\s+", " ").trim() : ex.getClass().getSimpleName());
             }
         }
     }

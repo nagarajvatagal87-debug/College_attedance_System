@@ -27,9 +27,51 @@
     String message = "";
     boolean isSaved = false;
     List<Map<String, String>> dispatchedAlerts = new ArrayList<>();
+    List<Thread> mailThreads = new ArrayList<>();
 
-    // Handle Form Submission (Save or Update)
-    if (request.getParameter("save") != null) {
+    // Load institution & subject ownership settings
+    String institutionName = "SmartAttend College ERP";
+    String adminName = "Head of Department";
+    String adminRole = "HOD / Principal";
+    String subjectFacultyUser = "";
+    String subjectFacultyName = "";
+    String subjectDept = "Master of Computer Applications";
+    boolean subjectExists = false;
+
+    try {
+        Statement stC = con.createStatement();
+        ResultSet rsC = stC.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+        while (rsC.next()) {
+            String k = rsC.getString("setting_key");
+            String v = rsC.getString("setting_value");
+            if ("institution_name".equals(k) && v != null) institutionName = v;
+            if ("admin_name".equals(k) && v != null) adminName = v;
+            if ("admin_role".equals(k) && v != null) adminRole = v;
+        }
+        rsC.close();
+        stC.close();
+
+        PreparedStatement psSubCheck = con.prepareStatement("SELECT faculty_username, faculty_name, department FROM subjects WHERE subject_name=?");
+        psSubCheck.setString(1, subject);
+        ResultSet rsSubCheck = psSubCheck.executeQuery();
+        if (rsSubCheck.next()) {
+            subjectExists = true;
+            subjectFacultyUser = rsSubCheck.getString("faculty_username") != null ? rsSubCheck.getString("faculty_username") : "";
+            subjectFacultyName = rsSubCheck.getString("faculty_name") != null ? rsSubCheck.getString("faculty_name") : "";
+            if (rsSubCheck.getString("department") != null && !rsSubCheck.getString("department").trim().isEmpty()) {
+                subjectDept = rsSubCheck.getString("department");
+            }
+        }
+        rsSubCheck.close();
+        psSubCheck.close();
+    } catch (Exception e) {}
+
+    boolean isPrincipal = "principal".equalsIgnoreCase(role);
+    // Only the assigned course faculty can take/submit student attendance (HOD/Principal is view-only for student attendance)
+    boolean isAuthorized = !isPrincipal && subjectExists && username.equalsIgnoreCase(subjectFacultyUser);
+
+    // Handle Form Submission (Save or Update) - Strictly assigned course faculty only
+    if (request.getParameter("save") != null && isAuthorized) {
         request.setCharacterEncoding("UTF-8");
         try {
             // Load SMTP settings from college_settings
@@ -37,7 +79,7 @@
             String smtpPort = "587";
             String smtpUser = "";
             String smtpPass = "";
-            String senderName = "SmartAttend - Department of MCA";
+            String senderName = institutionName + " - " + subjectDept;
 
             try {
                 Statement stSettings = con.createStatement();
@@ -57,8 +99,9 @@
 
             PreparedStatement psStudents = con.prepareStatement(
                 "SELECT id, roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language " +
-                "FROM students WHERE division=? ORDER BY roll_no");
+                "FROM students WHERE division=? AND department=? ORDER BY roll_no");
             psStudents.setString(1, division);
+            psStudents.setString(2, subjectDept);
             ResultSet rsStudents = psStudents.executeQuery();
 
             // Check if record exists
@@ -68,8 +111,8 @@
             // Prepare insert notification statement
             PreparedStatement psNotif = con.prepareStatement(
                 "INSERT INTO parent_notifications " +
-                "(student_id, student_name, roll_no, division, parent_name, parent_email, parent_phone, language, subject, date, email_subject, message_body, channel, status) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Email & SMS', ?)",
+                "(student_id, student_name, roll_no, division, department, parent_name, parent_email, parent_phone, language, subject, date, email_subject, message_body, channel, status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Email & SMS', ?)",
                 Statement.RETURN_GENERATED_KEYS);
 
             while (rsStudents.next()) {
@@ -125,31 +168,31 @@
                     if ("Kannada".equalsIgnoreCase(pLang)) {
                         mailSubject = "ತುರ್ತು ಹಾಜರಾತಿ ಸೂಚನೆ: " + sName + " " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (" + date + ")";
                         mailBody = (!pName.isEmpty() ? "ಗೌರವಾನ್ವಿತ " + pName + " ರವರಿಗೆ,\n\n" : "ಗೌರವಾನ್ವಿತ ಪೋಷಕರೇ (" + sName + " ರವರ ಪೋಷಕರು),\n\n") +
-                                   "ಮಾಸ್ಟರ್ ಆಫ್ ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ಸ್ (MCA) ವಿಭಾಗದಿಂದ ಪ್ರಮುಖ ಹಾಜರಾತಿ ಪ್ರಕಟಣೆ.\n" +
+                                   institutionName + " (" + subjectDept + ") ವಿಭಾಗದಿಂದ ಪ್ರಮುಖ ಹಾಜರಾತಿ ಪ್ರಕಟಣೆ.\n" +
                                    "ನಿಮ್ಮ ಮಗ/ಮಗಳು " + sName + " (ರೋಲ್ ನಂ: #" + sRoll + ", ವಿಭಾಗ " + sDiv + ") ದಿನಾಂಕ " + date + " ರಂದು ನಡೆದ " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (ABSENT).\n\n" +
                                    "ವಿಶ್ವವಿದ್ಯಾಲಯದ ನಿಯಮಗಳ ಪ್ರಕಾರ, ಅಂತಿಮ ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷೆ ಬರೆಯಲು ಕನಿಷ್ಠ 75% ಹಾಜರಾತಿ ಕಡ್ಡಾಯವಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಮಗ/ಮಗಳನ್ನು ನಿಯಮಿತವಾಗಿ ತರಗತಿಗಳಿಗೆ ಹಾಜರಾಗಲು ತಿಳಿಸಿ.\n\n" +
-                                   "ಗೌರವಗಳೊಂದಿಗೆ,\nಡಾ. ಮಂಜುಳಾ ಸಂಜಯ್ ಕೋಟಿ\nವಿಭಾಗ ಮುಖ್ಯಸ್ಥರು (HOD) ಮತ್ತು ಡೀನ್\nಮಾಸ್ಟರ್ ಆಫ್ ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ಸ್ ವಿಭಾಗ";
+                                   "ಗೌರವಗಳೊಂದಿಗೆ,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
                     } else if ("Hindi".equalsIgnoreCase(pLang)) {
                         mailSubject = "महत्वपूर्ण उपस्थिति सूचना: " + sName + " " + subject + " की कक्षा में अनुपस्थित (" + date + ")";
                         mailBody = (!pName.isEmpty() ? "आदरणीय " + pName + " जी,\n\n" : "आदरणीय अभिभावक (" + sName + " के अभिभावक),\n\n") +
-                                   "मास्टर ऑफ कंप्यूटर एप्लीकेशंस (MCA) विभाग की ओर से आधिकारिक सूचना।\n" +
+                                   institutionName + " (" + subjectDept + ") विभाग की ओर से आधिकारिक सूचना।\n" +
                                    "आपका पाल्य " + sName + " (रोल नं: #" + sRoll + ", वर्ग " + sDiv + ") दिनांक " + date + " को " + subject + " की कक्षा में अनुपस्थित (ABSENT) रहा है।\n\n" +
                                    "विश्वविद्यालय नियमानुसार परीक्षा में बैठने हेतु 75% उपस्थिति अनिवार्य है। कृपया ध्यान दें एवं नियमित उपस्थिति सुनिश्चित करें।\n\n" +
-                                   "सादर,\nडॉ. मंजुला संजय कोटी\nविभागाध्यक्ष एवं डीन, एमसीए विभाग";
+                                   "सादर,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
                     } else if ("Telugu".equalsIgnoreCase(pLang)) {
                         mailSubject = "హాజరు నోటీసు: " + sName + " " + subject + " తరగతికి గైర్హాజరు (" + date + ")";
                         mailBody = (!pName.isEmpty() ? "గౌరవనీయులైన " + pName + " గారికి,\n\n" : "గౌరవనీయులైన తల్లిదండ్రులకు (" + sName + "),\n\n") +
-                                   "మాస్టర్ ఆఫ్ కంప్యూటర్ అప్లికేషన్స్ (MCA) విభాగం నుండి ముఖ్యమైన సమాచారం.\n" +
+                                   institutionName + " (" + subjectDept + ") విభాగం నుండి ముఖ్యమైన సమాచారం.\n" +
                                    "మీ విద్యార్థి " + sName + " (రోల్ నెం: #" + sRoll + ", విభాగం " + sDiv + ") తేది " + date + " నాడు " + subject + " తరగతికి గైర్హాజరు (ABSENT) అయ్యారు.\n\n" +
                                    "పరీక్షలకు 75% కనీస హాజరు తప్పనిసరి. దయచేసి గమనించగలరు.\n\n" +
-                                   "ఇట్లు,\nడాక్టర్ మంజుల సంజయ్ కోటి\nవిభాగాధిపతి (HOD), MCA విభాగం";
+                                   "ఇట్లు,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
                     } else { // English Default
                         mailSubject = "Urgent Attendance Notice: " + sName + " marked ABSENT for " + subject + " on " + date;
                         mailBody = (!pName.isEmpty() ? "Dear " + pName + ",\n\n" : "Dear Parent / Guardian of " + sName + ",\n\n") +
-                                   "This is an official automated notification from the Department of Master of Computer Applications (MCA).\n\n" +
+                                   "This is an official automated notification from " + institutionName + " (Department of " + subjectDept + ").\n\n" +
                                    "Your ward " + sName + " (Roll No: #" + sRoll + ", Division " + sDiv + ") was marked ABSENT for the " + subject + " lecture held on " + date + ".\n\n" +
                                    "As per University regulations, a minimum of 75% attendance is mandatory to be eligible for the semester examinations. Please ensure your ward attends upcoming lectures regularly.\n\n" +
-                                   "Regards,\nDr. Manjula Sanjay Koti\nHOD & Dean, Department of MCA";
+                                   "Regards,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
                     }
 
                     String initialStatus = "Queued";
@@ -166,15 +209,16 @@
                     psNotif.setString(2, sName);
                     psNotif.setInt(3, sRoll);
                     psNotif.setString(4, sDiv);
-                    psNotif.setString(5, pName.isEmpty() ? "Parent / Guardian" : pName);
-                    psNotif.setString(6, pEmail.isEmpty() ? "Not Registered" : pEmail);
-                    psNotif.setString(7, pPhone.isEmpty() ? "Not Registered" : pPhone);
-                    psNotif.setString(8, pLang);
-                    psNotif.setString(9, subject);
-                    psNotif.setString(10, date);
-                    psNotif.setString(11, mailSubject);
-                    psNotif.setString(12, mailBody);
-                    psNotif.setString(13, initialStatus);
+                    psNotif.setString(5, subjectDept);
+                    psNotif.setString(6, pName.isEmpty() ? "Parent / Guardian" : pName);
+                    psNotif.setString(7, pEmail.isEmpty() ? "Not Registered" : pEmail);
+                    psNotif.setString(8, pPhone.isEmpty() ? "Not Registered" : pPhone);
+                    psNotif.setString(9, pLang);
+                    psNotif.setString(10, subject);
+                    psNotif.setString(11, date);
+                    psNotif.setString(12, mailSubject);
+                    psNotif.setString(13, mailBody);
+                    psNotif.setString(14, initialStatus);
                     psNotif.executeUpdate();
 
                     ResultSet rsNotifKey = psNotif.getGeneratedKeys();
@@ -184,7 +228,19 @@
                     }
                     rsNotifKey.close();
 
-                    // Real Live Email Dispatch via Gmail SMTP in background thread
+                    final Map<String, String> alert = new HashMap<>();
+                    alert.put("student_name", sName);
+                    alert.put("roll_no", String.valueOf(sRoll));
+                    alert.put("parent_name", pName.isEmpty() ? "Parent / Guardian" : pName);
+                    alert.put("parent_email", pEmail.isEmpty() ? "Not Registered" : pEmail);
+                    alert.put("parent_phone", pPhone.isEmpty() ? "Not Registered" : pPhone);
+                    alert.put("language", pLang);
+                    alert.put("email_subject", mailSubject);
+                    alert.put("message_body", mailBody);
+                    alert.put("status", initialStatus);
+                    dispatchedAlerts.add(alert);
+
+                    // Real Live Email Dispatch via Gmail SMTP in parallel worker thread
                     if (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty() && generatedNotifId > 0) {
                         final String fHost = smtpHost;
                         final String fPort = smtpPort;
@@ -196,9 +252,19 @@
                         final String fBody = mailBody;
                         final int fNotifId = generatedNotifId;
 
-                        new Thread(new Runnable() {
+                        Thread mailThread = new Thread(new Runnable() {
                             public void run() {
-                                String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
+                                String finalStatus = "Failed: Unknown error";
+                                try {
+                                    String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
+                                    finalStatus = "SUCCESS".equals(res) ? ("Delivered to " + fTo) : ("Failed: " + res);
+                                } catch (Throwable t) {
+                                    finalStatus = "Failed: " + t.getMessage();
+                                }
+                                if (finalStatus.length() > 250) {
+                                    finalStatus = finalStatus.substring(0, 247) + "...";
+                                }
+                                alert.put("status", finalStatus);
                                 try {
                                     String dbURL = System.getenv("DB_URL");
                                     String dbU = System.getenv("DB_USER");
@@ -207,35 +273,34 @@
                                     if (dbU == null || dbU.isEmpty()) dbU = "root";
                                     if (dbP == null) dbP = "abcd";
 
-                                    Connection cAsync = DriverManager.getConnection(dbURL, dbU, dbP);
-                                    PreparedStatement psUpd = cAsync.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?");
-                                    psUpd.setString(1, "SUCCESS".equals(res) ? "Delivered to " + fTo : "Failed: " + res);
-                                    psUpd.setInt(2, fNotifId);
-                                    psUpd.executeUpdate();
-                                    psUpd.close();
-                                    cAsync.close();
-                                } catch (Exception ex) {}
+                                    Class.forName("com.mysql.cj.jdbc.Driver");
+                                    try (Connection cAsync = DriverManager.getConnection(dbURL, dbU, dbP);
+                                         PreparedStatement psUpd = cAsync.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?")) {
+                                        psUpd.setString(1, finalStatus);
+                                        psUpd.setInt(2, fNotifId);
+                                        psUpd.executeUpdate();
+                                    }
+                                } catch (Exception ex) {
+                                    System.err.println("[SmartAttend] Failed updating parent_notifications #" + fNotifId + ": " + ex.getMessage());
+                                }
                             }
-                        }).start();
+                        });
+                        mailThread.start();
+                        mailThreads.add(mailThread);
                     }
-
-                    Map<String, String> alert = new HashMap<>();
-                    alert.put("student_name", sName);
-                    alert.put("roll_no", String.valueOf(sRoll));
-                    alert.put("parent_name", pName);
-                    alert.put("parent_email", pEmail);
-                    alert.put("parent_phone", pPhone);
-                    alert.put("language", pLang);
-                    alert.put("email_subject", mailSubject);
-                    alert.put("message_body", mailBody);
-                    alert.put("status", initialStatus);
-                    dispatchedAlerts.add(alert);
                 }
             }
             psNotif.close();
             check.close();
             rsStudents.close();
             psStudents.close();
+
+            // Wait briefly for concurrent SMTP threads to complete so UI shows exact delivery status
+            for (Thread t : mailThreads) {
+                try {
+                    t.join(12000);
+                } catch (InterruptedException ie) {}
+            }
 
             isSaved = true;
             message = "Attendance marked and saved successfully!";
@@ -309,7 +374,7 @@
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span>Master of Computer Applications (MCA)</span>
+                <span><%= subjectDept %></span>
             </div>
         </a>
 
@@ -318,18 +383,48 @@
                 <div class="user-avatar"><%= username.substring(0, 1).toUpperCase() %></div>
                 <span><%= username %></span>
             </div>
-            <a href="teacher_home.jsp" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <a href="<%= "principal".equalsIgnoreCase(role) ? "principal_panel.jsp" : "teacher_home.jsp" %>" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
         </div>
     </header>
 
     <main class="main-content">
+
+        <% if (!isAuthorized) { %>
+            <div class="card" style="background:#fff1f2; border:1.5px solid #fecdd3; padding:2.5rem; text-align:center; max-width:640px; margin:2rem auto;">
+                <div style="font-size:3rem; color:#dc2626; margin-bottom:0.75rem;">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 style="color:#991b1b; font-size:1.5rem; font-weight:800; margin-bottom:0.5rem;">
+                    <%= isPrincipal ? "View-Only Role — HOD Cannot Mark Student Attendance" : "Access Restricted — Subject Ownership Conflict" %>
+                </h2>
+                <p style="color:#7f1d1d; font-size:0.95rem; line-height:1.6;">
+                    <% if (isPrincipal) { %>
+                        Student attendance for <strong><%= subject %></strong> can only be marked by the assigned course faculty
+                        (<strong><%= subjectFacultyName %></strong>). As HOD / Principal, you can take <strong>Faculty Attendance</strong> and view all student attendance reports.
+                    <% } else if (!subjectExists) { %>
+                        The requested course <strong><%= subject %></strong> was not found in the curriculum database.
+                    <% } else { %>
+                        Course <strong><%= subject %></strong> is assigned to <strong><%= subjectFacultyName %></strong> (<code><%= subjectFacultyUser %></code>).
+                        Faculty members can only mark attendance for their own assigned courses.
+                    <% } %>
+                </p>
+                <div style="margin-top:1.5rem; display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                    <% if (isPrincipal) { %>
+                        <a href="principal_panel.jsp" class="btn btn-primary"><i class="fa-solid fa-chart-pie"></i> Go to Executive Overview</a>
+                        <a href="teacher_report.jsp" class="btn btn-outline"><i class="fa-solid fa-chart-line"></i> View Full Student Reports</a>
+                    <% } else { %>
+                        <a href="teacher_home.jsp" class="btn btn-primary"><i class="fa-solid fa-arrow-left"></i> Return to My Assigned Courses</a>
+                    <% } %>
+                </div>
+            </div>
+        <% } else { %>
 
         <!-- Top Session Info Card in Soft Sky Blue Tint -->
         <div class="card card-light-blue" style="margin-bottom:1.5rem;">
             <div class="card-body" style="padding:1.4rem 1.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
                 <div>
                     <span class="badge" style="background:#ffffff; color:var(--primary); border:1px solid #bfdbfe; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
-                        <i class="fa-solid fa-chalkboard-user"></i> Active MCA Roll Call
+                        <i class="fa-solid fa-chalkboard-user"></i> Active Roll Call &bull; <%= subjectDept %>
                     </span>
                     <h1 style="font-size:1.6rem; font-weight:800; margin-top:0.4rem; color:#1e3a8a;"><%= subject %></h1>
                     <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0.25rem;">
@@ -377,7 +472,16 @@
                                         </span>
                                     </div>
                                     <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.25rem;">
-                                        Parent: <%= al.get("parent_name") %> (<%= al.get("parent_phone") %>)
+                                        Parent: <%= al.get("parent_name") %> (<%= al.get("parent_phone") %>) &bull; <%= al.get("parent_email") %>
+                                    </div>
+                                    <%
+                                        String alStatus = al.get("status") != null ? al.get("status") : "Queued";
+                                        boolean isDeliv = alStatus.startsWith("Delivered");
+                                        boolean isFail = alStatus.startsWith("Failed");
+                                    %>
+                                    <div style="margin-top:0.35rem; font-size:0.74rem; font-weight:700; color:<%= isDeliv ? "#059669" : (isFail ? "#dc2626" : "#d97706") %>;">
+                                        <i class="fa-solid <%= isDeliv ? "fa-circle-check" : (isFail ? "fa-circle-exclamation" : "fa-clock") %>"></i>
+                                        <%= alStatus %>
                                     </div>
                                     <div style="margin-top:0.45rem;">
                                         <button type="button" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.2rem 0.5rem;" onclick="viewAlert(<%= i %>)">
@@ -401,10 +505,11 @@
         <%
             // Check if attendance already exists
             PreparedStatement checkExists = con.prepareStatement(
-                "SELECT COUNT(*) AS cnt FROM attendance a JOIN students s ON a.student_id=s.id WHERE a.date=? AND a.subject=? AND s.division=?");
+                "SELECT COUNT(*) AS cnt FROM attendance a JOIN students s ON a.student_id=s.id WHERE a.date=? AND a.subject=? AND s.division=? AND s.department=?");
             checkExists.setString(1, date);
             checkExists.setString(2, subject);
             checkExists.setString(3, division);
+            checkExists.setString(4, subjectDept);
             ResultSet rsExists = checkExists.executeQuery();
             boolean alreadyTaken = false;
             if (rsExists.next() && rsExists.getInt("cnt") > 0) {
@@ -450,7 +555,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h2><i class="fa-solid fa-clipboard-user"></i> MCA Student Attendance Sheet</h2>
+                    <h2><i class="fa-solid fa-clipboard-user"></i> <%= subjectDept %> Student Attendance Sheet</h2>
                     <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Mark 'P' for Present or 'A' for Absent (Triggers Multi-Language Parent Alert)</span>
                 </div>
                 <div class="table-responsive">
@@ -471,12 +576,13 @@
                                     String sql = "SELECT s.id, s.roll_no, s.name, s.division, s.parent_name, s.parent_phone, s.preferred_language, a.status " +
                                                  "FROM students s " +
                                                  "LEFT JOIN attendance a ON s.id = a.student_id AND a.date = ? AND a.subject = ? " +
-                                                 "WHERE s.division = ? " +
+                                                 "WHERE s.division = ? AND s.department = ? " +
                                                  "ORDER BY s.roll_no";
                                     PreparedStatement ps = con.prepareStatement(sql);
                                     ps.setString(1, date);
                                     ps.setString(2, subject);
                                     ps.setString(3, division);
+                                    ps.setString(4, subjectDept);
                                     ResultSet rs = ps.executeQuery();
 
                                     while (rs.next()) {
@@ -553,8 +659,8 @@
                             <tr>
                                 <td colspan="5" style="text-align:center; padding:2.5rem; color:var(--text-muted);">
                                     <i class="fa-solid fa-user-slash" style="font-size:2.2rem; margin-bottom:0.6rem; display:block; opacity:0.35; color:#2563eb;"></i>
-                                    <strong>No MCA students found in Division <%= division %>.</strong>
-                                    <p style="font-size:0.85rem; margin-top:0.3rem;">Please enroll students in Division <%= division %> before taking roll call.</p>
+                                    <strong>No students found in <%= subjectDept %> — Division <%= division %>.</strong>
+                                    <p style="font-size:0.85rem; margin-top:0.3rem;">Please enroll students in <%= subjectDept %> (Division <%= division %>) before taking roll call.</p>
                                     <div style="margin-top:1rem;">
                                         <a href="manage_students.jsp" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Go to Manage Students</a>
                                     </div>
@@ -592,6 +698,7 @@
             <% } %>
 
         </form>
+        <% } %>
 
     </main>
 

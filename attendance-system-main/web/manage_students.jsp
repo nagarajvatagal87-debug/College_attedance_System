@@ -11,34 +11,52 @@
     String username = (String) session.getAttribute("username");
     String role = (String) session.getAttribute("role");
 
-    // Fetch user details
+    // Fetch user & institution details
     String userFullName = username;
     String userDept = "Master of Computer Applications";
+    String institutionName = "College Attendance ERP";
+    boolean isSuperAdmin = false;
     try {
         if (con != null) {
-            PreparedStatement psU = con.prepareStatement("SELECT full_name, department FROM users WHERE username=?");
+            PreparedStatement psU = con.prepareStatement("SELECT full_name, department, is_super_admin FROM users WHERE username=?");
             psU.setString(1, username);
             ResultSet rsU = psU.executeQuery();
             if (rsU.next()) {
                 if (rsU.getString("full_name") != null) userFullName = rsU.getString("full_name");
                 if (rsU.getString("department") != null) userDept = rsU.getString("department");
+                isSuperAdmin = rsU.getInt("is_super_admin") == 1;
             }
             rsU.close();
             psU.close();
+
+            Statement stC = con.createStatement();
+            ResultSet rsC = stC.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+            while (rsC.next()) {
+                if ("institution_name".equals(rsC.getString("setting_key")) && rsC.getString("setting_value") != null) {
+                    institutionName = rsC.getString("setting_value");
+                }
+            }
+            rsC.close();
+            stC.close();
         }
     } catch(Exception e) {}
+
+    boolean canPickAnyDept = "principal".equalsIgnoreCase(role) && isSuperAdmin;
 
     String successMsg = "";
     String errorMsg = "";
 
     // Handle POST Actions (Add, Bulk Add, Edit, Delete)
     if ("POST".equalsIgnoreCase(request.getMethod())) {
+        request.setCharacterEncoding("UTF-8");
         String action = request.getParameter("action");
         try {
             if ("add".equalsIgnoreCase(action)) {
                 int roll = Integer.parseInt(request.getParameter("roll_no").trim());
                 String name = request.getParameter("name").trim();
                 String div = request.getParameter("division").trim().toUpperCase();
+                String dept = (canPickAnyDept && request.getParameter("department") != null && !request.getParameter("department").trim().isEmpty())
+                    ? request.getParameter("department").trim() : userDept;
 
                 String pName = request.getParameter("parent_name") != null ? request.getParameter("parent_name").trim() : "";
                 String pEmail = request.getParameter("parent_email") != null ? request.getParameter("parent_email").trim() : "";
@@ -50,25 +68,27 @@
                 String pEmailVal = pEmail.isEmpty() ? null : pEmail;
                 String pPhoneVal = pPhone.isEmpty() ? null : pPhone;
 
-                PreparedStatement check = con.prepareStatement("SELECT id FROM students WHERE roll_no=? AND division=?");
+                PreparedStatement check = con.prepareStatement("SELECT id FROM students WHERE roll_no=? AND division=? AND department=?");
                 check.setInt(1, roll);
                 check.setString(2, div);
+                check.setString(3, dept);
                 ResultSet rsCheck = check.executeQuery();
                 if (rsCheck.next()) {
-                    errorMsg = "Roll No " + roll + " already exists in Division " + div + "!";
+                    errorMsg = "Roll No " + roll + " already exists in " + dept + " (Division " + div + ")!";
                 } else {
                     PreparedStatement ins = con.prepareStatement(
-                        "INSERT INTO students (roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                        "INSERT INTO students (roll_no, name, division, department, parent_name, parent_email, parent_phone, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                     ins.setInt(1, roll);
                     ins.setString(2, name);
                     ins.setString(3, div);
-                    ins.setString(4, pNameVal);
-                    ins.setString(5, pEmailVal);
-                    ins.setString(6, pPhoneVal);
-                    ins.setString(7, pLang);
+                    ins.setString(4, dept);
+                    ins.setString(5, pNameVal);
+                    ins.setString(6, pEmailVal);
+                    ins.setString(7, pPhoneVal);
+                    ins.setString(8, pLang);
                     ins.executeUpdate();
                     ins.close();
-                    successMsg = "Student " + name + " (Roll: #" + roll + ", Div: " + div + ") enrolled successfully!";
+                    successMsg = "Student " + name + " (Roll: #" + roll + ", Div: " + div + ", " + dept + ") enrolled successfully!";
                 }
                 rsCheck.close();
                 check.close();
@@ -78,21 +98,23 @@
                 String defaultDiv = request.getParameter("default_division");
                 if (defaultDiv == null || defaultDiv.trim().isEmpty()) defaultDiv = "A";
                 defaultDiv = defaultDiv.trim().toUpperCase();
+                String defaultDept = (canPickAnyDept && request.getParameter("default_department") != null && !request.getParameter("default_department").trim().isEmpty())
+                    ? request.getParameter("default_department").trim() : userDept;
 
                 int addedCount = 0;
                 int skippedCount = 0;
 
                 if (bulkText != null && !bulkText.trim().isEmpty()) {
                     String[] lines = bulkText.split("\\r?\\n");
-                    PreparedStatement check = con.prepareStatement("SELECT id FROM students WHERE roll_no=? AND division=?");
+                    PreparedStatement check = con.prepareStatement("SELECT id FROM students WHERE roll_no=? AND division=? AND department=?");
                     PreparedStatement ins = con.prepareStatement(
-                        "INSERT INTO students (roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                        "INSERT INTO students (roll_no, name, division, department, parent_name, parent_email, parent_phone, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
                     for (String line : lines) {
                         line = line.trim();
                         if (line.isEmpty() || line.startsWith("#")) continue;
 
-                        // Supports format:
+                        // Supports:
                         // Roll, Student Name, Division
                         // or Roll, Student Name, Division, Parent Name, Parent Email, Parent Phone, Language
                         String[] parts = line.split("[,\\t]+");
@@ -108,15 +130,17 @@
 
                                 check.setInt(1, r);
                                 check.setString(2, d);
+                                check.setString(3, defaultDept);
                                 ResultSet rsC = check.executeQuery();
                                 if (!rsC.next()) {
                                     ins.setInt(1, r);
                                     ins.setString(2, n);
                                     ins.setString(3, d);
-                                    ins.setString(4, pName);
-                                    ins.setString(5, pMail);
-                                    ins.setString(6, pPhone);
-                                    ins.setString(7, pLang);
+                                    ins.setString(4, defaultDept);
+                                    ins.setString(5, pName);
+                                    ins.setString(6, pMail);
+                                    ins.setString(7, pPhone);
+                                    ins.setString(8, pLang);
                                     ins.executeUpdate();
                                     addedCount++;
                                 } else {
@@ -130,7 +154,7 @@
                     }
                     check.close();
                     ins.close();
-                    successMsg = "Batch enrollment completed: " + addedCount + " students added (" + skippedCount + " skipped).";
+                    successMsg = "Batch enrollment completed for " + defaultDept + ": " + addedCount + " students added (" + skippedCount + " skipped).";
                 }
 
             } else if ("edit".equalsIgnoreCase(action)) {
@@ -138,6 +162,8 @@
                 int roll = Integer.parseInt(request.getParameter("roll_no").trim());
                 String name = request.getParameter("name").trim();
                 String div = request.getParameter("division").trim().toUpperCase();
+                String dept = (canPickAnyDept && request.getParameter("department") != null && !request.getParameter("department").trim().isEmpty())
+                    ? request.getParameter("department").trim() : userDept;
 
                 String pName = request.getParameter("parent_name") != null ? request.getParameter("parent_name").trim() : "";
                 String pEmail = request.getParameter("parent_email") != null ? request.getParameter("parent_email").trim() : "";
@@ -150,15 +176,16 @@
                 String pPhoneVal = pPhone.isEmpty() ? null : pPhone;
 
                 PreparedStatement upd = con.prepareStatement(
-                    "UPDATE students SET roll_no=?, name=?, division=?, parent_name=?, parent_email=?, parent_phone=?, preferred_language=? WHERE id=?");
+                    "UPDATE students SET roll_no=?, name=?, division=?, department=?, parent_name=?, parent_email=?, parent_phone=?, preferred_language=? WHERE id=?");
                 upd.setInt(1, roll);
                 upd.setString(2, name);
                 upd.setString(3, div);
-                upd.setString(4, pNameVal);
-                upd.setString(5, pEmailVal);
-                upd.setString(6, pPhoneVal);
-                upd.setString(7, pLang);
-                upd.setInt(8, id);
+                upd.setString(4, dept);
+                upd.setString(5, pNameVal);
+                upd.setString(6, pEmailVal);
+                upd.setString(7, pPhoneVal);
+                upd.setString(8, pLang);
+                upd.setInt(9, id);
                 upd.executeUpdate();
                 upd.close();
                 successMsg = "Student and parent details updated successfully!";
@@ -181,11 +208,36 @@
         }
     }
 
-    // Filter by division
+    // Filter by division and department
     String selectedDiv = request.getParameter("division_filter");
     if (selectedDiv == null || selectedDiv.trim().isEmpty()) {
         selectedDiv = "ALL";
     }
+    String selectedDept = request.getParameter("dept_filter");
+    if (!canPickAnyDept) {
+        selectedDept = userDept;
+    } else if (selectedDept == null || selectedDept.trim().isEmpty()) {
+        selectedDept = "ALL";
+    }
+
+    // Dynamic departments from DB
+    List<String> deptsList = new ArrayList<>();
+    try {
+        Statement stDept = con.createStatement();
+        ResultSet rsDp = stDept.executeQuery("SELECT dept_name FROM departments ORDER BY dept_name");
+        while (rsDp.next()) {
+            if (!deptsList.contains(rsDp.getString("dept_name"))) deptsList.add(rsDp.getString("dept_name"));
+        }
+        rsDp.close();
+        ResultSet rsDp2 = stDept.executeQuery("SELECT DISTINCT department FROM students ORDER BY department");
+        while (rsDp2.next()) {
+            String dn = rsDp2.getString("department");
+            if (dn != null && !dn.trim().isEmpty() && !deptsList.contains(dn)) deptsList.add(dn);
+        }
+        rsDp2.close();
+        stDept.close();
+    } catch (Exception e) {}
+    if (deptsList.isEmpty()) deptsList.add("Master of Computer Applications");
 
     // Dynamic divisions from DB
     List<String> divisionsList = new ArrayList<>();
@@ -208,7 +260,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartAttend - MCA Student & Parent Directory</title>
+    <title>SmartAttend - Student & Parent Directory</title>
     <link rel="stylesheet" href="style.css?v=<%= System.currentTimeMillis() %>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -230,56 +282,43 @@
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            padding: 0.25rem 0.6rem;
+            padding: 0.25rem 0.65rem;
             border-radius: 9999px;
             font-size: 0.75rem;
             font-weight: 700;
+            white-space: nowrap;
         }
         .lang-en { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
         .lang-kn { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
         .lang-hi { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
         .lang-te { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
         .lang-mr { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-
-        .search-box {
-            position: relative;
-            flex: 1;
-            max-width: 360px;
-        }
-        .search-box i {
-            position: absolute;
-            left: 0.85rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-        }
-        .search-box input {
-            padding-left: 2.3rem;
-            width: 100%;
-        }
     </style>
 </head>
 <body>
 
     <!-- Professional Navbar -->
     <header class="navbar">
-        <a href="<%= "admin".equalsIgnoreCase(role) ? "admin_home.jsp" : "teacher_home.jsp" %>" class="nav-brand">
+        <a href="<%= "principal".equalsIgnoreCase(role) ? "principal_panel.jsp" : "teacher_home.jsp" %>" class="nav-brand">
             <div class="nav-logo">
                 <i class="fa-solid fa-graduation-cap"></i>
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span><%= userDept %></span>
+                <span><%= canPickAnyDept ? institutionName : userDept %></span>
             </div>
         </a>
 
         <nav>
             <ul class="nav-menu">
-                <% if ("admin".equalsIgnoreCase(role)) { %>
-                    <li><a href="admin_home.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Admin Panel</a></li>
+                <% if ("principal".equalsIgnoreCase(role)) { %>
+                    <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
+                    <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                    <li><a href="manage_students.jsp" class="nav-link active"><i class="fa-solid fa-users"></i> Students</a></li>
+                <% } else { %>
+                    <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
+                    <li><a href="manage_students.jsp" class="nav-link active"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <% } %>
-                <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
-                <li><a href="manage_students.jsp" class="nav-link active"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
                 <li><a href="teacher_report.jsp" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
             </ul>
@@ -294,51 +333,74 @@
         </div>
     </header>
 
-    <div class="container" style="max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem;">
+    <main class="main-content">
 
-        <!-- Header Row -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
-            <div>
-                <h2 style="font-size:1.6rem; font-weight:800; color:var(--text-main); margin-bottom:0.35rem;">
-                    <i class="fa-solid fa-users" style="color:var(--primary);"></i> MCA Student & Parent Directory
-                </h2>
-                <p style="color:var(--text-muted); font-size:0.9rem;">
-                    Manage enrolled MCA students, parent emergency contacts, and automated multi-lingual notification preferences.
-                </p>
-            </div>
-            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline" onclick="openBulkModal()">
-                    <i class="fa-solid fa-file-import"></i> Bulk Import
-                </button>
-                <button type="button" class="btn btn-primary" onclick="openAddModal()">
-                    <i class="fa-solid fa-user-plus"></i> Enroll Student
-                </button>
+        <!-- Header Card -->
+        <div class="profile-card" style="margin-bottom: 1.5rem;">
+            <div class="profile-card-inner">
+                <div class="profile-main-info">
+                    <div class="profile-avatar-large">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="profile-name-block">
+                        <h1>Student & Parent Directory</h1>
+                        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.25rem;">
+                            <%= institutionName %> &bull; Manage enrolled students across departments, parent contacts, and notification language preferences.
+                        </p>
+                    </div>
+                </div>
+                <div class="profile-card-actions" style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="openBulkModal()">
+                        <i class="fa-solid fa-file-import"></i> Bulk Import
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="openAddModal()">
+                        <i class="fa-solid fa-user-plus"></i> Enroll Student
+                    </button>
+                </div>
             </div>
         </div>
 
         <% if (!successMsg.isEmpty()) { %>
-            <div class="alert alert-success" style="margin-bottom:1.25rem;">
-                <i class="fa-solid fa-circle-check"></i> <%= successMsg %>
+            <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; color:#065f46; padding:0.9rem 1.2rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.92rem; font-weight:700; display:flex; align-items:center; gap:0.65rem;">
+                <i class="fa-solid fa-circle-check" style="font-size:1.15rem;"></i>
+                <span><%= successMsg %></span>
             </div>
         <% } %>
 
         <% if (!errorMsg.isEmpty()) { %>
-            <div class="alert alert-danger" style="margin-bottom:1.25rem;">
-                <i class="fa-solid fa-triangle-exclamation"></i> <%= errorMsg %>
+            <div style="background:#fff1f2; border:1.5px solid #fecdd3; color:#be123c; padding:0.9rem 1.2rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.92rem; font-weight:700; display:flex; align-items:center; gap:0.65rem;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size:1.15rem;"></i>
+                <span><%= errorMsg %></span>
             </div>
         <% } %>
 
         <!-- Filter and Search Card -->
-        <div class="card" style="margin-bottom:1.25rem; padding:1rem 1.25rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-                <div class="search-box">
+        <div class="card card-light-purple" style="padding:1.15rem 1.5rem; margin-bottom:1.5rem;">
+            <div class="filter-bar" style="justify-content:space-between;">
+                <div class="search-box" style="max-width:400px;">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" class="form-control" placeholder="Search student name, roll no, or parent..." onkeyup="filterStudentTable()">
+                    <input type="text" id="searchInput" class="form-control" style="background:#ffffff;" placeholder="Search student name, roll no, or parent..." onkeyup="filterStudentTable()">
                 </div>
 
-                <form method="get" id="filterForm" style="display:flex; align-items:center; gap:0.6rem;">
-                    <label style="font-size:0.85rem; font-weight:700; color:var(--text-muted);"><i class="fa-solid fa-filter"></i> Division:</label>
-                    <select name="division_filter" class="form-control" style="width:130px; font-weight:600;" onchange="document.getElementById('filterForm').submit()">
+                <form method="get" id="filterForm" style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                    <label style="font-size:0.88rem; font-weight:700; color:#4c1d95; white-space:nowrap;">
+                        <i class="fa-solid fa-building-columns"></i> Department:
+                    </label>
+                    <% if (canPickAnyDept) { %>
+                        <select name="dept_filter" class="form-control" style="min-width:210px; width:auto; background:#ffffff; font-weight:600;" onchange="document.getElementById('filterForm').submit()">
+                            <option value="ALL" <%= "ALL".equalsIgnoreCase(selectedDept) ? "selected" : "" %>>All Departments</option>
+                            <% for (String dp : deptsList) { %>
+                                <option value="<%= dp %>" <%= dp.equalsIgnoreCase(selectedDept) ? "selected" : "" %>><%= dp %></option>
+                            <% } %>
+                        </select>
+                    <% } else { %>
+                        <input type="text" class="form-control" style="min-width:210px; width:auto; background:#f8fafc; font-weight:700; color:#4c1d95;" value="<%= userDept %>" readonly>
+                    <% } %>
+
+                    <label style="font-size:0.88rem; font-weight:700; color:#4c1d95; white-space:nowrap;">
+                        <i class="fa-solid fa-filter"></i> Division:
+                    </label>
+                    <select name="division_filter" class="form-control" style="width:165px; background:#ffffff; font-weight:600;" onchange="document.getElementById('filterForm').submit()">
                         <option value="ALL" <%= "ALL".equalsIgnoreCase(selectedDiv) ? "selected" : "" %>>All Divisions</option>
                         <% for (String d : divisionsList) { %>
                             <option value="<%= d %>" <%= d.equalsIgnoreCase(selectedDiv) ? "selected" : "" %>>Division <%= d %></option>
@@ -349,27 +411,28 @@
         </div>
 
         <!-- Student Roster Table -->
-        <div class="card" style="padding:0; overflow:hidden;">
-            <div style="padding:1rem 1.25rem; background:#ffffff; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
-                <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main);">
-                    <i class="fa-solid fa-user-graduate" style="color:var(--primary);"></i> Enrolled Students (<%= selectedDiv.equalsIgnoreCase("ALL") ? "All Divisions" : "Division " + selectedDiv %>)
-                </h3>
-                <span style="font-size:0.8rem; color:var(--text-muted); background:#f8fafc; padding:0.25rem 0.65rem; border-radius:9999px; border:1px solid #e2e8f0;">
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <i class="fa-solid fa-user-graduate" style="color:var(--primary);"></i>
+                    Enrolled Students (<%= "ALL".equalsIgnoreCase(selectedDept) ? "All Departments" : selectedDept %> &bull; <%= selectedDiv.equalsIgnoreCase("ALL") ? "All Divisions" : "Division " + selectedDiv %>)
+                </h2>
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">
                     Live Database Records
                 </span>
             </div>
 
             <div class="table-responsive">
-                <table class="table" id="studentsTable" style="width:100%; margin-bottom:0;">
+                <table class="custom-table" id="studentsTable">
                     <thead>
-                        <tr style="background:#f8fafc;">
-                            <th style="width:80px;">Roll</th>
+                        <tr>
+                            <th style="width:85px;">Roll</th>
                             <th>Student Full Name</th>
-                            <th style="width:110px;">Division</th>
+                            <th>Department & Division</th>
                             <th>Parent Details & Contact</th>
-                            <th style="width:140px;">Alert Language</th>
-                            <th style="width:140px;">Attendance %</th>
-                            <th style="width:110px; text-align:right;">Actions</th>
+                            <th style="width:155px;">Alert Language</th>
+                            <th style="width:145px;">Attendance %</th>
+                            <th style="width:125px; text-align:right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -379,15 +442,22 @@
                                 String query = "SELECT s.*, "
                                              + "(SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id) as total_lectures, "
                                              + "(SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id AND a.status = 'Present') as present_lectures "
-                                             + "FROM students s ";
+                                             + "FROM students s WHERE 1=1 ";
                                 if (!"ALL".equalsIgnoreCase(selectedDiv)) {
-                                    query += "WHERE s.division = ? ";
+                                    query += "AND s.division = ? ";
                                 }
-                                query += "ORDER BY s.division ASC, s.roll_no ASC";
+                                if (!"ALL".equalsIgnoreCase(selectedDept)) {
+                                    query += "AND s.department = ? ";
+                                }
+                                query += "ORDER BY s.department ASC, s.division ASC, s.roll_no ASC";
 
                                 PreparedStatement ps = con.prepareStatement(query);
+                                int pIdx = 1;
                                 if (!"ALL".equalsIgnoreCase(selectedDiv)) {
-                                    ps.setString(1, selectedDiv);
+                                    ps.setString(pIdx++, selectedDiv);
+                                }
+                                if (!"ALL".equalsIgnoreCase(selectedDept)) {
+                                    ps.setString(pIdx++, selectedDept);
                                 }
                                 ResultSet rs = ps.executeQuery();
 
@@ -397,6 +467,7 @@
                                     int sroll = rs.getInt("roll_no");
                                     String sname = rs.getString("name");
                                     String sdiv = rs.getString("division");
+                                    String sdept = rs.getString("department") != null ? rs.getString("department") : "Master of Computer Applications";
                                     String pNameRaw = rs.getString("parent_name");
                                     String pMailRaw = rs.getString("parent_email");
                                     String pPhoneRaw = rs.getString("parent_phone");
@@ -444,20 +515,31 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="badge" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-weight:700;">
-                                    Division <%= sdiv %>
-                                </span>
+                                <div style="display:flex; flex-direction:column; gap:0.25rem; align-items:flex-start;">
+                                    <span class="badge" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-weight:700;">
+                                        Division <%= sdiv %>
+                                    </span>
+                                    <span style="font-size:0.74rem; color:var(--text-muted); font-weight:600;"><%= sdept %></span>
+                                </div>
                             </td>
                             <td>
-                                <% if (pNameRaw != null && !pNameRaw.trim().isEmpty()) { %>
+                                <%
+                                    boolean hasParentInfo = (pNameRaw != null && !pNameRaw.trim().isEmpty())
+                                                         || (pPhoneRaw != null && !pPhoneRaw.trim().isEmpty())
+                                                         || (pMailRaw != null && !pMailRaw.trim().isEmpty());
+                                %>
+                                <% if (hasParentInfo) { %>
                                     <div>
-                                        <span style="font-weight:600; color:#1e293b;"><i class="fa-solid fa-user-shield" style="color:#6366f1;"></i> <%= pNameRaw %></span>
-                                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                                        <span style="font-weight:600; color:#1e293b;">
+                                            <i class="fa-solid fa-user-shield" style="color:#6366f1;"></i>
+                                            <%= (pNameRaw != null && !pNameRaw.trim().isEmpty()) ? pNameRaw : "Parent / Guardian" %>
+                                        </span>
+                                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px; display:flex; flex-wrap:wrap; gap:0.65rem;">
                                             <% if (pPhoneRaw != null && !pPhoneRaw.trim().isEmpty()) { %>
                                                 <span><i class="fa-solid fa-phone" style="color:#10b981;"></i> <%= pPhoneRaw %></span>
                                             <% } %>
                                             <% if (pMailRaw != null && !pMailRaw.trim().isEmpty()) { %>
-                                                <span style="margin-left:0.5rem;"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i> <%= pMailRaw %></span>
+                                                <span><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i> <%= pMailRaw %></span>
                                             <% } %>
                                         </div>
                                     </div>
@@ -482,8 +564,8 @@
                                     <span style="color:var(--text-muted); font-size:0.82rem;">No lectures yet</span>
                                 <% } %>
                             </td>
-                            <td style="text-align: right;">
-                                <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal(<%= sid %>, <%= sroll %>, '<%= sname.replace("'", "\\'") %>', '<%= sdiv %>', '<%= pNameRaw != null ? pNameRaw.replace("'", "\\'") : "" %>', '<%= pMailRaw != null ? pMailRaw.replace("'", "\\'") : "" %>', '<%= pPhoneRaw != null ? pPhoneRaw.replace("'", "\\'") : "" %>', '<%= pLang %>')" title="Edit Student">
+                            <td style="text-align: right; white-space: nowrap;">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal(<%= sid %>, <%= sroll %>, '<%= sname.replace("'", "\\'") %>', '<%= sdiv %>', '<%= sdept.replace("'", "\\'") %>', '<%= pNameRaw != null ? pNameRaw.replace("'", "\\'") : "" %>', '<%= pMailRaw != null ? pMailRaw.replace("'", "\\'") : "" %>', '<%= pPhoneRaw != null ? pPhoneRaw.replace("'", "\\'") : "" %>', '<%= pLang %>')" title="Edit Student">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
                                 <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="confirmDelete(<%= sid %>, '<%= sname.replace("'", "\\'") %>')" title="Delete Student">
@@ -511,13 +593,13 @@
             </div>
         </div>
 
-    </div>
+    </main>
 
     <!-- Enroll Student Modal -->
     <div class="modal-overlay" id="addModal">
         <div class="modal-box" style="max-width:540px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> Enroll New MCA Student</h3>
+                <h3><i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> Enroll New Student</h3>
                 <button type="button" class="modal-close" onclick="closeModal('addModal')">&times;</button>
             </div>
             <form method="post">
@@ -530,13 +612,29 @@
                         </div>
                         <div class="form-group">
                             <label for="addName"><i class="fa-solid fa-user"></i> Full Name</label>
-                            <input type="text" name="name" id="addName" class="form-control" placeholder="e.g. Nagaraj Vatagal" required>
+                            <input type="text" name="name" id="addName" class="form-control" placeholder="Student full name" required>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="addDiv"><i class="fa-solid fa-users-rectangle"></i> Class Division</label>
-                        <input type="text" name="division" id="addDiv" class="form-control" value="<%= selectedDiv.equalsIgnoreCase("ALL") ? "A" : selectedDiv %>" required maxlength="10">
+                    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:0.75rem;">
+                        <div class="form-group">
+                            <label for="addDiv"><i class="fa-solid fa-users-rectangle"></i> Class Division</label>
+                            <input type="text" name="division" id="addDiv" class="form-control" value="<%= selectedDiv.equalsIgnoreCase("ALL") ? "A" : selectedDiv %>" required maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="addDept"><i class="fa-solid fa-building-columns"></i> Department</label>
+                            <% if (canPickAnyDept) { %>
+                                <select name="department" id="addDept" class="form-control" required>
+                                    <% for (String dp : deptsList) {
+                                        String defDept = "ALL".equalsIgnoreCase(selectedDept) ? userDept : selectedDept;
+                                    %>
+                                        <option value="<%= dp %>" <%= dp.equalsIgnoreCase(defDept) ? "selected" : "" %>><%= dp %></option>
+                                    <% } %>
+                                </select>
+                            <% } else { %>
+                                <input type="text" name="department" id="addDept" class="form-control" value="<%= userDept %>" readonly style="background:#f8fafc; font-weight:700;">
+                            <% } %>
+                        </div>
                     </div>
 
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-top:0.75rem;">
@@ -583,7 +681,7 @@
     <div class="modal-overlay" id="bulkModal">
         <div class="modal-box" style="max-width:580px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-file-import" style="color:var(--primary);"></i> Bulk Import MCA Students</h3>
+                <h3><i class="fa-solid fa-file-import" style="color:var(--primary);"></i> Bulk Import Students</h3>
                 <button type="button" class="modal-close" onclick="closeModal('bulkModal')">&times;</button>
             </div>
             <form method="post">
@@ -594,9 +692,25 @@
                         <br><code>Roll, Student Name, Division</code> (Parent details can be registered now or later)
                         <br>or with parents: <code>Roll, Student Name, Division, Parent Name, Email, Phone, Language</code>
                     </p>
-                    <div class="form-group">
-                        <label for="defaultDiv"><i class="fa-solid fa-layer-group"></i> Default Division</label>
-                        <input type="text" name="default_division" id="defaultDiv" class="form-control" value="A" style="width:120px;" maxlength="5">
+                    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:0.75rem;">
+                        <div class="form-group">
+                            <label for="defaultDiv"><i class="fa-solid fa-layer-group"></i> Default Division</label>
+                            <input type="text" name="default_division" id="defaultDiv" class="form-control" value="A" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="defaultDept"><i class="fa-solid fa-building-columns"></i> Department</label>
+                            <% if (canPickAnyDept) { %>
+                                <select name="default_department" id="defaultDept" class="form-control" required>
+                                    <% for (String dp : deptsList) {
+                                        String defDept = "ALL".equalsIgnoreCase(selectedDept) ? userDept : selectedDept;
+                                    %>
+                                        <option value="<%= dp %>" <%= dp.equalsIgnoreCase(defDept) ? "selected" : "" %>><%= dp %></option>
+                                    <% } %>
+                                </select>
+                            <% } else { %>
+                                <input type="text" name="default_department" id="defaultDept" class="form-control" value="<%= userDept %>" readonly style="background:#f8fafc; font-weight:700;">
+                            <% } %>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="bulkArea"><i class="fa-solid fa-list-ol"></i> Students (One per line)</label>
@@ -633,9 +747,23 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="editDiv"><i class="fa-solid fa-users-rectangle"></i> Class Division</label>
-                        <input type="text" name="division" id="editDiv" class="form-control" required maxlength="10">
+                    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:0.75rem;">
+                        <div class="form-group">
+                            <label for="editDiv"><i class="fa-solid fa-users-rectangle"></i> Class Division</label>
+                            <input type="text" name="division" id="editDiv" class="form-control" required maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="editDept"><i class="fa-solid fa-building-columns"></i> Department</label>
+                            <% if (canPickAnyDept) { %>
+                                <select name="department" id="editDept" class="form-control" required>
+                                    <% for (String dp : deptsList) { %>
+                                        <option value="<%= dp %>"><%= dp %></option>
+                                    <% } %>
+                                </select>
+                            <% } else { %>
+                                <input type="text" name="department" id="editDept" class="form-control" value="<%= userDept %>" readonly style="background:#f8fafc; font-weight:700;">
+                            <% } %>
+                        </div>
                     </div>
 
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-top:0.75rem;">
@@ -689,7 +817,7 @@
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" id="deleteId">
                 <div class="modal-body">
-                    <p style="font-size:0.95rem;">Are you sure you want to permanently remove <strong id="deleteStudentName"></strong> from the MCA roster?</p>
+                    <p style="font-size:0.95rem;">Are you sure you want to permanently remove <strong id="deleteStudentName"></strong> from the student roster?</p>
                     <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.4rem;">
                         This action will also remove any associated attendance records.
                     </p>
@@ -709,11 +837,12 @@
         function openBulkModal() {
             document.getElementById('bulkModal').classList.add('active');
         }
-        function openEditModal(id, roll, name, div, pName, pMail, pPhone, pLang) {
+        function openEditModal(id, roll, name, div, dept, pName, pMail, pPhone, pLang) {
             document.getElementById('editId').value = id;
             document.getElementById('editRoll').value = roll;
             document.getElementById('editName').value = name;
             document.getElementById('editDiv').value = div;
+            document.getElementById('editDept').value = dept || '<%= userDept %>';
             document.getElementById('editParentName').value = pName || '';
             document.getElementById('editParentEmail').value = pMail || '';
             document.getElementById('editParentPhone').value = pPhone || '';

@@ -14,7 +14,7 @@ if (request.getParameter("login") != null) {
         if (con == null) {
             message = "Database service unavailable. Please check database connection.";
         } else {
-            String sql = "SELECT id, username, role, full_name, department FROM users WHERE username=? AND password=?";
+            String sql = "SELECT id, username, role, full_name, department, is_super_admin FROM users WHERE username=? AND password=?";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setString(1, username);
                 ps.setString(2, password);
@@ -24,12 +24,14 @@ if (request.getParameter("login") != null) {
                         int userId = rs.getInt("id");
                         String fullName = rs.getString("full_name");
                         String dept = rs.getString("department");
+                        boolean isSuperAdmin = rs.getInt("is_super_admin") == 1;
 
                         session.setAttribute("username", username);
                         session.setAttribute("userid", userId);
                         session.setAttribute("role", role);
                         session.setAttribute("full_name", fullName != null ? fullName : username);
                         session.setAttribute("department", dept != null ? dept : "Master of Computer Applications");
+                        session.setAttribute("is_super_admin", isSuperAdmin);
 
                         if ("principal".equalsIgnoreCase(role)) {
                             response.sendRedirect("principal_panel.jsp");
@@ -50,15 +52,18 @@ if (request.getParameter("login") != null) {
     }
 }
 
-// 2. Dynamically load department details, subjects, and faculty from the database
+// 2. Dynamically load institution details, departments, subjects, and faculty from the database
+String institutionName = "SmartAttend College ERP";
 String deptName = "Master of Computer Applications";
 String deptCode = "MCA";
 String adminName = "Dr. Manjula Sanjay Koti";
 int countSubjects = 0;
 int countFaculty = 0;
 int countStudents = 0;
+int countDepartments = 0;
 
 List<String> subjectList = new ArrayList<>();
+List<String> deptBadgeList = new ArrayList<>();
 
 try {
     if (con != null) {
@@ -67,11 +72,20 @@ try {
         while (rsSet.next()) {
             String k = rsSet.getString("setting_key");
             String v = rsSet.getString("setting_value");
+            if (v == null) continue;
+            if ("institution_name".equals(k)) institutionName = v;
             if ("department_name".equals(k)) deptName = v;
             if ("department_code".equals(k)) deptCode = v;
             if ("admin_name".equals(k)) adminName = v;
         }
         rsSet.close();
+
+        ResultSet rsDep = st.executeQuery("SELECT dept_code, dept_name FROM departments ORDER BY dept_name");
+        while (rsDep.next()) {
+            deptBadgeList.add(rsDep.getString("dept_name") + " (" + rsDep.getString("dept_code") + ")");
+        }
+        rsDep.close();
+        countDepartments = deptBadgeList.size();
 
         ResultSet rsSub = st.executeQuery("SELECT subject_name FROM subjects ORDER BY subject_name");
         while (rsSub.next()) {
@@ -116,14 +130,17 @@ try {
         }
 
         .top-inst-bar {
-            background: rgba(255, 255, 255, 0.85);
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid #cbd5e1;
-            padding: 0.65rem 2rem;
+            padding: 0.7rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
             font-size: 0.82rem;
             color: #475569;
         }
@@ -139,11 +156,12 @@ try {
             background: #eff6ff;
             color: #1d4ed8;
             border: 1px solid #bfdbfe;
-            padding: 0.2rem 0.6rem;
+            padding: 0.2rem 0.65rem;
             border-radius: 9999px;
             font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            white-space: nowrap;
         }
 
         .top-inst-right {
@@ -153,6 +171,12 @@ try {
             font-weight: 600;
         }
 
+        .top-inst-right > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
         .status-dot {
             width: 8px;
             height: 8px;
@@ -160,6 +184,7 @@ try {
             border-radius: 50%;
             display: inline-block;
             box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            flex-shrink: 0;
         }
 
         .portal-container {
@@ -606,12 +631,12 @@ try {
     <div class="top-inst-bar">
         <div class="top-inst-left">
             <i class="fa-solid fa-building-columns" style="color:#2563eb;"></i>
-            <span>Department of <%= deptName %></span>
-            <span class="top-inst-badge"><%= deptCode %> Academic Portal</span>
+            <span>SmartAttend &bull; <%= institutionName %></span>
+            <span class="top-inst-badge"><%= countDepartments > 1 ? (countDepartments + " Departments") : "Faculty & HOD Portal" %></span>
         </div>
         <div class="top-inst-right">
-            <span><i class="fa-solid fa-user-shield" style="color:#7c3aed;"></i> Admin: <strong><%= adminName %></strong></span>
-            <span><span class="status-dot"></span> System Live • Session 2026–2027</span>
+            <span><i class="fa-regular fa-calendar-check" style="color:#2563eb;"></i> Session: 2026–2027</span>
+            <span><span class="status-dot"></span> System Live</span>
         </div>
     </div>
 
@@ -628,18 +653,18 @@ try {
                 <div class="showcase-title-block">
                     <h1>Smart<span>Attend</span></h1>
                     <div class="dept-banner-chip">
-                        <i class="fa-solid fa-chalkboard"></i> <%= deptName %> (<%= deptCode %>)
+                        <i class="fa-solid fa-chalkboard"></i> <%= countDepartments > 1 ? institutionName : (deptName + " (" + deptCode + ")") %>
                     </div>
                 </div>
             </div>
 
             <p class="showcase-subtitle">
-                Official attendance & academic management system for the <strong>Master of Computer Applications</strong>. Empowering course faculty with 1-click batch roll-call, real-time university eligibility compliance, and departmental analytics under <strong><%= adminName %></strong>.
+                Official college attendance &amp; academic management ERP for <strong><%= institutionName %></strong>. Empowering course faculty with subject-isolated roll call, multi-department management, automated parent/faculty email alerts, and analytics under <strong><%= adminName %></strong>.
             </p>
 
-            <!-- Dynamic MCA Subjects Cloud -->
+            <!-- Dynamic Courses Cloud -->
             <div style="margin-bottom:0.45rem; font-size:0.76rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">
-                <i class="fa-solid fa-book-open" style="color:#2563eb;"></i> Active MCA Curriculum Courses:
+                <i class="fa-solid fa-book-open" style="color:#2563eb;"></i> Active Curriculum Courses (<%= countSubjects %>):
             </div>
             <div class="subjects-cloud">
                 <% for (String sub : subjectList) { %>
@@ -655,7 +680,7 @@ try {
                         <div class="feature-icon"><i class="fa-solid fa-list-check"></i></div>
                         <h3>1-Click Rapid Roll Call</h3>
                     </div>
-                    <p>Instant batch attendance for MCA lectures, quick P/A status toggles, and live headcount counter.</p>
+                    <p>Subject-locked attendance for every faculty, quick P/A status toggles, and automatic absentee alerts.</p>
                 </div>
 
                 <div class="feature-card f-purple">
@@ -663,7 +688,7 @@ try {
                         <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
                         <h3>Department Analytics</h3>
                     </div>
-                    <p>Executive reporting for <strong><%= adminName %></strong>, monthly trend charts, and absentee alerts.</p>
+                    <p>Executive reporting for <strong><%= adminName %></strong>, faculty attendance, and multi-dept trends.</p>
                 </div>
 
                 <div class="feature-card f-green">
@@ -677,9 +702,9 @@ try {
                 <div class="feature-card f-amber">
                     <div class="feature-card-header">
                         <div class="feature-icon"><i class="fa-solid fa-users-gear"></i></div>
-                        <h3>Student Roster Control</h3>
+                        <h3>Multi-Dept Roster</h3>
                     </div>
-                    <p>Enroll, manage, and filter MCA student lists across divisions with real-time attendance ledgers.</p>
+                    <p>Enroll, manage, and filter student lists across departments and divisions with live attendance ledgers.</p>
                 </div>
 
             </div>
@@ -689,8 +714,8 @@ try {
                 <div class="stat-item">
                     <div class="stat-item-icon"><i class="fa-solid fa-book-bookmark"></i></div>
                     <div class="stat-item-text">
-                        <strong><%= countSubjects %> Subjects</strong>
-                        <span>MCA Syllabus</span>
+                        <strong><%= countSubjects %> Courses</strong>
+                        <span>Active Syllabus</span>
                     </div>
                 </div>
                 <div class="stat-item">
@@ -727,8 +752,8 @@ try {
                     <div class="login-card-badge">
                         <i class="fa-solid fa-shield-check"></i> Staff & Administration Access
                     </div>
-                    <h2><%= deptCode %> Portal Sign In</h2>
-                    <p>Authorized access for Faculty & Administration</p>
+                    <h2>College Portal Sign In</h2>
+                    <p>Authorized access for Faculty &amp; Administration</p>
                 </div>
 
                 <div class="login-card-body">
@@ -771,6 +796,18 @@ try {
                         </button>
                     </form>
 
+                    <!-- New Department HOD Self-Registration Banner -->
+                    <a href="hod_register.jsp" style="margin-top:0.85rem; display:flex; align-items:center; justify-content:space-between; background:#faf5ff; border:1.5px solid #ddd6fe; border-radius:14px; padding:0.85rem 1.05rem; text-decoration:none; color:#5b21b6; transition:all 0.2s ease;">
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            <i class="fa-solid fa-building-circle-plus" style="font-size:1.15rem; color:#7c3aed;"></i>
+                            <div>
+                                <strong style="display:block; font-size:0.84rem;">New Department HOD?</strong>
+                                <span style="font-size:0.74rem; color:#6d28d9;">Create your department &amp; HOD account instantly</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color:#7c3aed;"></i>
+                    </a>
+
                     <!-- Student Portal Link Banner -->
                     <a href="student_login.jsp" class="student-portal-banner">
                         <div style="display:flex; align-items:center; gap:0.65rem;">
@@ -793,7 +830,7 @@ try {
 
     <!-- Institutional Footer -->
     <footer class="inst-footer">
-        <strong>SmartAttend Academic ERP</strong> • Department of <%= deptName %> • Head of Dept / Admin: <strong><%= adminName %></strong> • Session 2026–2027
+        <strong><%= institutionName %></strong> • <%= countDepartments %> Active Department(s) • Head / Admin: <strong><%= adminName %></strong> • Session 2026–2027
     </footer>
 
     <script>

@@ -56,27 +56,29 @@ body {
 .navbar {
   background: #ffffff;
   border-bottom: 1px solid var(--border-card);
-  padding: 0.85rem 2rem;
+  padding: 0.75rem 1.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
 }
 
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
   text-decoration: none;
   color: var(--text-main);
+  flex-shrink: 0;
 }
 
 .nav-logo {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   background: var(--primary-light);
   border: 1px solid #bfdbfe;
   border-radius: var(--radius-card);
@@ -84,11 +86,12 @@ body {
   align-items: center;
   justify-content: center;
   color: var(--primary);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
+  flex-shrink: 0;
 }
 
 .nav-title h2 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: #1e3a8a;
   letter-spacing: -0.01em;
@@ -96,31 +99,38 @@ body {
 }
 
 .nav-title span {
-  font-size: 0.75rem;
+  display: block;
+  font-size: 0.7rem;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  max-width: 230px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   list-style: none;
+  flex-wrap: wrap;
 }
 
 .nav-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.55rem 1rem;
+  font-size: 0.86rem;
+  padding: 0.5rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  white-space: nowrap;
   transition: var(--transition);
 }
 
@@ -140,20 +150,22 @@ body {
 .nav-user {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
+  flex-shrink: 0;
 }
 
 .user-badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   background: var(--bg-subtle);
   border: 1px solid var(--border-card);
-  padding: 0.4rem 0.85rem;
+  padding: 0.38rem 0.8rem;
   border-radius: var(--radius-full);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .user-avatar {
@@ -167,26 +179,41 @@ body {
   justify-content: center;
   font-size: 0.72rem;
   font-weight: 800;
+  flex-shrink: 0;
 }
 
 .btn-logout {
   background: #ffffff;
   color: var(--danger);
   border: 1px solid #fca5a5;
-  padding: 0.45rem 0.9rem;
+  padding: 0.42rem 0.85rem;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  white-space: nowrap;
   transition: var(--transition);
 }
 
 .btn-logout:hover {
   background: var(--danger-bg);
   border-color: var(--danger);
+}
+
+@media (max-width: 1120px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+  .navbar nav {
+    order: 3;
+    width: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
 }
 
 /* ============================================================

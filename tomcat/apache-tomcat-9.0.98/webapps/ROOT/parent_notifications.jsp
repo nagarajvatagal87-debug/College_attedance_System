@@ -55,23 +55,85 @@
                 smtpMsg = res + " — Ensure you use a 16-character Google App Password from myaccount.google.com/apppasswords";
                 smtpStatusType = "error";
             }
+        } else if ("resend".equals(action)) {
+            try {
+                int nid = Integer.parseInt(request.getParameter("notif_id"));
+                String host = "smtp.gmail.com", port = "587", user = "", pass = "", fromName = "SmartAttend - Department of MCA";
+                try (Statement stS = con.createStatement(); ResultSet rsS = stS.executeQuery("SELECT setting_key, setting_value FROM college_settings")) {
+                    while (rsS.next()) {
+                        String k = rsS.getString("setting_key");
+                        String v = rsS.getString("setting_value");
+                        if ("mail_smtp_host".equals(k) && v != null) host = v;
+                        if ("mail_smtp_port".equals(k) && v != null) port = v;
+                        if ("mail_sender_email".equals(k) && v != null) user = v;
+                        if ("mail_sender_password".equals(k) && v != null) pass = v;
+                        if ("mail_sender_name".equals(k) && v != null) fromName = v;
+                    }
+                }
+                try (PreparedStatement psGet = con.prepareStatement("SELECT parent_email, email_subject, message_body FROM parent_notifications WHERE id=?")) {
+                    psGet.setInt(1, nid);
+                    try (ResultSet rsG = psGet.executeQuery()) {
+                        if (rsG.next()) {
+                            String to = rsG.getString("parent_email");
+                            String sub = rsG.getString("email_subject");
+                            String body = rsG.getString("message_body");
+                            String res = MailService.sendEmail(host, port, user, pass, fromName, to, sub, body);
+                            String newStatus = "SUCCESS".equals(res) ? ("Delivered to " + to) : ("Failed: " + res);
+                            if (newStatus.length() > 250) newStatus = newStatus.substring(0, 247) + "...";
+                            try (PreparedStatement psUpd = con.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?")) {
+                                psUpd.setString(1, newStatus);
+                                psUpd.setInt(2, nid);
+                                psUpd.executeUpdate();
+                            }
+                            if ("SUCCESS".equals(res)) {
+                                smtpMsg = "Resent notice #" + nid + " successfully to " + to + "!";
+                                smtpStatusType = "success";
+                            } else {
+                                smtpMsg = "Resend failed for #" + nid + ": " + res;
+                                smtpStatusType = "error";
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                smtpMsg = "Resend error: " + ex.getMessage();
+                smtpStatusType = "error";
+            }
         }
     }
 
-    // Load current SMTP config
-    String currentSmtpUser = "nagarajvatagal2003@gmail.com";
+    // Load current SMTP & college config
+    String currentSmtpUser = "nagarajvatagal87@gmail.com";
     String currentSmtpPass = "";
-    String currentSmtpName = "SmartAttend - MCA Department";
+    String currentSmtpName = "SmartAttend College ERP";
+    String institutionName = "College Attendance ERP";
+    String adminFullName = "HOD / Principal";
+    String userDept = "Master of Computer Applications";
+    String userFullName = username;
+    boolean isSuperAdmin = false;
 
     try {
+        PreparedStatement psU = con.prepareStatement("SELECT full_name, department, is_super_admin FROM users WHERE username=?");
+        psU.setString(1, username);
+        ResultSet rsU = psU.executeQuery();
+        if (rsU.next()) {
+            if (rsU.getString("full_name") != null) userFullName = rsU.getString("full_name");
+            if (rsU.getString("department") != null) userDept = rsU.getString("department");
+            isSuperAdmin = rsU.getInt("is_super_admin") == 1;
+        }
+        rsU.close(); psU.close();
+
         Statement stSmtp = con.createStatement();
         ResultSet rsS = stSmtp.executeQuery("SELECT setting_key, setting_value FROM college_settings");
         while (rsS.next()) {
             String k = rsS.getString("setting_key");
             String v = rsS.getString("setting_value");
-            if ("mail_sender_email".equals(k) && v != null) currentSmtpUser = v;
-            if ("mail_sender_password".equals(k) && v != null) currentSmtpPass = v;
-            if ("mail_sender_name".equals(k) && v != null) currentSmtpName = v;
+            if (v == null) continue;
+            if ("mail_sender_email".equals(k)) currentSmtpUser = v;
+            if ("mail_sender_password".equals(k)) currentSmtpPass = v;
+            if ("mail_sender_name".equals(k)) currentSmtpName = v;
+            if ("institution_name".equals(k)) institutionName = v;
+            if ("admin_name".equals(k)) adminFullName = v;
         }
         rsS.close();
         stSmtp.close();
@@ -88,7 +150,11 @@
 
     try {
         if (con != null) {
+            boolean scopeByDept = !("principal".equalsIgnoreCase(role) && isSuperAdmin);
             String sql = "SELECT * FROM parent_notifications WHERE 1=1 ";
+            if (scopeByDept) {
+                sql += "AND department = ? ";
+            }
             if (!"ALL".equalsIgnoreCase(filterLang)) {
                 sql += "AND language = ? ";
             }
@@ -99,6 +165,9 @@
 
             PreparedStatement ps = con.prepareStatement(sql);
             int idx = 1;
+            if (scopeByDept) {
+                ps.setString(idx++, userDept);
+            }
             if (!"ALL".equalsIgnoreCase(filterLang)) {
                 ps.setString(idx++, filterLang);
             }
@@ -173,19 +242,20 @@
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span>Master of Computer Applications (MCA)</span>
+                <span>College Attendance ERP</span>
             </div>
         </a>
 
         <nav>
             <ul class="nav-menu">
                 <% if ("principal".equalsIgnoreCase(role)) { %>
-                    <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Executive Overview</a></li>
+                    <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
                     <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                    <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-users"></i> Students</a></li>
                 <% } else { %>
                     <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
+                    <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <% } %>
-                <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <li><a href="parent_notifications.jsp" class="nav-link active"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
                 <li><a href="teacher_report.jsp" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
             </ul>
@@ -194,7 +264,7 @@
         <div class="nav-user">
             <div class="user-badge">
                 <div class="user-avatar"><%= username.substring(0, 1).toUpperCase() %></div>
-                <span><%= username %></span>
+                <span><%= userFullName %></span>
             </div>
             <a href="logout.jsp" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
@@ -216,7 +286,7 @@
                         </h1>
                         <div class="profile-meta-chips">
                             <span class="meta-chip">
-                                <i class="fa-solid fa-building-columns"></i> Department: <strong>Master of Computer Applications (MCA)</strong>
+                                <i class="fa-solid fa-building-columns"></i> Institution: <strong><%= institutionName %></strong>
                             </span>
                             <span class="meta-chip">
                                 <i class="fa-solid fa-language"></i> Supported Languages: <strong>English, ಕನ್ನಡ (Kannada), हिंदी (Hindi), తెలుగు (Telugu)</strong>
@@ -447,14 +517,30 @@
                             </td>
                             <td><%= n.get("date") %></td>
                             <td>
-                                <span class="badge badge-present" style="font-size:0.72rem;">
-                                    <i class="fa-solid fa-check-double"></i> <%= n.get("status") %>
+                                <%
+                                    String st = n.get("status") != null ? n.get("status") : "Queued";
+                                    boolean stSuccess = st.startsWith("Delivered") || "Dispatched".equalsIgnoreCase(st);
+                                    boolean stFail = st.startsWith("Failed");
+                                    String badgeCls = stSuccess ? "badge-present" : (stFail ? "badge-absent" : "badge-warning");
+                                    String iconCls = stSuccess ? "fa-check-double" : (stFail ? "fa-triangle-exclamation" : "fa-clock");
+                                %>
+                                <span class="badge <%= badgeCls %>" style="font-size:0.72rem; white-space:normal; text-align:left;">
+                                    <i class="fa-solid <%= iconCls %>"></i> <%= st %>
                                 </span>
                             </td>
-                            <td style="text-align: right;">
+                            <td style="text-align: right; white-space:nowrap;">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="showMailModal(<%= i %>)">
-                                    <i class="fa-regular fa-envelope"></i> View Email
+                                    <i class="fa-regular fa-envelope"></i> View
                                 </button>
+                                <% if (!st.startsWith("Delivered") && n.get("parent_email") != null && n.get("parent_email").contains("@")) { %>
+                                    <form method="post" action="parent_notifications.jsp" style="display:inline;">
+                                        <input type="hidden" name="action" value="resend">
+                                        <input type="hidden" name="notif_id" value="<%= n.get("id") %>">
+                                        <button type="submit" class="btn btn-outline btn-sm" style="color:#2563eb; border-color:#93c5fd;" title="Retry Email Dispatch">
+                                            <i class="fa-solid fa-rotate-right"></i> Retry
+                                        </button>
+                                    </form>
+                                <% } %>
                             </td>
                         </tr>
                         <% } %>

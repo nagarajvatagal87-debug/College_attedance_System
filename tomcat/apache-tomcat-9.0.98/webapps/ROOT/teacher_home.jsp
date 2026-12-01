@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.sql.*" %>
+<%@ page import="java.sql.*, java.util.List, java.util.ArrayList" %>
 <%@ include file="db.jsp" %>
 <%
     if (session == null || session.getAttribute("username") == null) {
@@ -8,12 +8,20 @@
     }
     String username = (String) session.getAttribute("username");
     String role = (String) session.getAttribute("role");
+    boolean isPrincipal = "principal".equalsIgnoreCase(role);
+    if (isPrincipal) {
+        response.sendRedirect("principal_panel.jsp");
+        return;
+    }
     String todayDate = new java.sql.Date(System.currentTimeMillis()).toString();
 
-    // Query teacher details and department from database
+    // Query teacher details, institution settings, and assigned courses from database
     String teacherFullName = "Prof. " + username;
     String departmentName = "Master of Computer Applications";
-    String assignedSubject = "";
+    String institutionName = "SmartAttend College ERP";
+    String adminName = "HOD / Principal";
+    List<String> mySubjects = new ArrayList<>();
+    String assignedSubjectDisplay = "";
 
     int totalStudents = 0;
     int totalSubjects = 0;
@@ -21,6 +29,17 @@
 
     try {
         if (con != null) {
+            Statement stSet = con.createStatement();
+            ResultSet rsSet = stSet.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+            while (rsSet.next()) {
+                String k = rsSet.getString("setting_key");
+                String v = rsSet.getString("setting_value");
+                if ("institution_name".equals(k) && v != null) institutionName = v;
+                if ("admin_name".equals(k) && v != null) adminName = v;
+            }
+            rsSet.close();
+            stSet.close();
+
             // Load full name and department
             PreparedStatement psUser = con.prepareStatement("SELECT full_name, department FROM users WHERE username=?");
             psUser.setString(1, username);
@@ -32,33 +51,53 @@
             rsUser.close();
             psUser.close();
 
-            // Find assigned subject for this faculty
-            PreparedStatement psSubAssigned = con.prepareStatement("SELECT subject_name FROM subjects WHERE faculty_username=?");
-            psSubAssigned.setString(1, username);
+            // Find assigned subjects strictly for this faculty (or all if principal)
+            PreparedStatement psSubAssigned = isPrincipal
+                ? con.prepareStatement("SELECT subject_name FROM subjects ORDER BY subject_name")
+                : con.prepareStatement("SELECT subject_name FROM subjects WHERE faculty_username=? ORDER BY subject_name");
+            if (!isPrincipal) psSubAssigned.setString(1, username);
             ResultSet rsSubAssigned = psSubAssigned.executeQuery();
-            if (rsSubAssigned.next()) {
-                assignedSubject = rsSubAssigned.getString("subject_name");
+            while (rsSubAssigned.next()) {
+                mySubjects.add(rsSubAssigned.getString("subject_name"));
             }
             rsSubAssigned.close();
             psSubAssigned.close();
+            assignedSubjectDisplay = String.join(", ", mySubjects);
+            totalSubjects = mySubjects.size();
 
-            // Metrics
-            Statement st = con.createStatement();
-            ResultSet rs1 = st.executeQuery("SELECT COUNT(*) FROM students");
-            if (rs1.next()) totalStudents = rs1.getInt(1);
-            rs1.close();
+            // Metrics filtered by department for teachers, or college-wide for principal
+            if (isPrincipal) {
+                Statement st = con.createStatement();
+                ResultSet rs1 = st.executeQuery("SELECT COUNT(*) FROM students");
+                if (rs1.next()) totalStudents = rs1.getInt(1);
+                rs1.close();
+                st.close();
 
-            ResultSet rs2 = st.executeQuery("SELECT COUNT(*) FROM subjects");
-            if (rs2.next()) totalSubjects = rs2.getInt(1);
-            rs2.close();
+                PreparedStatement ps3 = con.prepareStatement("SELECT COUNT(DISTINCT subject) FROM attendance WHERE date=?");
+                ps3.setString(1, todayDate);
+                ResultSet rs3 = ps3.executeQuery();
+                if (rs3.next()) sessionsToday = rs3.getInt(1);
+                rs3.close();
+                ps3.close();
+            } else {
+                PreparedStatement ps1 = con.prepareStatement("SELECT COUNT(*) FROM students WHERE department=?");
+                ps1.setString(1, departmentName);
+                ResultSet rs1 = ps1.executeQuery();
+                if (rs1.next()) totalStudents = rs1.getInt(1);
+                rs1.close();
+                ps1.close();
 
-            PreparedStatement ps3 = con.prepareStatement("SELECT COUNT(DISTINCT subject) FROM attendance WHERE date=?");
-            ps3.setString(1, todayDate);
-            ResultSet rs3 = ps3.executeQuery();
-            if (rs3.next()) sessionsToday = rs3.getInt(1);
-            rs3.close();
-            ps3.close();
-            st.close();
+                PreparedStatement ps3 = con.prepareStatement(
+                    "SELECT COUNT(DISTINCT a.subject) FROM attendance a " +
+                    "JOIN subjects s ON a.subject = s.subject_name " +
+                    "WHERE a.date=? AND s.faculty_username=?");
+                ps3.setString(1, todayDate);
+                ps3.setString(2, username);
+                ResultSet rs3 = ps3.executeQuery();
+                if (rs3.next()) sessionsToday = rs3.getInt(1);
+                rs3.close();
+                ps3.close();
+            }
         }
     } catch (Exception e) {}
 %>
@@ -81,12 +120,16 @@
             </div>
             <div class="nav-title">
                 <h2>SmartAttend</h2>
-                <span>MCA Attendance Management</span>
+                <span><%= departmentName %></span>
             </div>
         </a>
 
         <nav>
             <ul class="nav-menu">
+                <% if (isPrincipal) { %>
+                    <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Executive Overview</a></li>
+                    <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                <% } %>
                 <li><a href="teacher_home.jsp" class="nav-link active"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
                 <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
@@ -119,11 +162,11 @@
                         </h1>
                         <div class="profile-meta-chips">
                             <span class="meta-chip">
-                                <i class="fa-solid fa-building-columns"></i> Department: <strong><%= departmentName %> (MCA)</strong>
+                                <i class="fa-solid fa-building-columns"></i> Department: <strong><%= departmentName %></strong>
                             </span>
-                            <% if (!assignedSubject.isEmpty()) { %>
+                            <% if (!assignedSubjectDisplay.isEmpty()) { %>
                                 <span class="meta-chip" style="background:#eff6ff; border-color:#93c5fd; color:#1e40af;">
-                                    <i class="fa-solid fa-book-bookmark"></i> Assigned Course: <strong><%= assignedSubject %></strong>
+                                    <i class="fa-solid fa-book-bookmark"></i> Assigned Course(s): <strong><%= assignedSubjectDisplay %></strong>
                                 </span>
                             <% } %>
                             <span class="meta-chip">
@@ -155,7 +198,7 @@
                 </div>
                 <div class="stat-info">
                     <h3><%= totalStudents %></h3>
-                    <p>Enrolled MCA Students</p>
+                    <p>Enrolled Students (<%= isPrincipal ? "All Depts" : departmentName %>)</p>
                 </div>
             </div>
 
@@ -165,7 +208,7 @@
                 </div>
                 <div class="stat-info">
                     <h3><%= totalSubjects %></h3>
-                    <p>MCA Curriculum Subjects</p>
+                    <p><%= isPrincipal ? "Total Subjects" : "Your Assigned Subjects" %></p>
                 </div>
             </div>
 
@@ -207,29 +250,27 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="subject"><i class="fa-solid fa-book"></i> Course / Subject</label>
-                            <select name="subject" id="subject" class="form-control" required>
-                                <option value="">-- Choose MCA Subject --</option>
-                                <%
-                                    try {
-                                        Statement stSub = con.createStatement();
-                                        ResultSet rsSub = stSub.executeQuery("SELECT subject_name, faculty_name, faculty_username FROM subjects ORDER BY subject_name");
-                                        while (rsSub.next()) {
-                                            String sub = rsSub.getString("subject_name");
-                                            String facName = rsSub.getString("faculty_name");
-                                            String facUser = rsSub.getString("faculty_username");
-                                            boolean isMine = username.equalsIgnoreCase(facUser);
-                                %>
-                                <option value="<%= sub %>" <%= isMine ? "selected" : "" %>>
-                                    <%= sub %> <%= (facName != null && !facName.isEmpty()) ? "(" + facName + ")" : "" %> <%= isMine ? "★" : "" %>
-                                </option>
-                                <%
-                                        }
-                                        rsSub.close();
-                                        stSub.close();
-                                    } catch (Exception e) {}
-                                %>
-                            </select>
+                            <label for="subject"><i class="fa-solid fa-book"></i> Your Assigned Course / Subject</label>
+                            <% if (mySubjects.isEmpty()) { %>
+                                <div style="background:#fff1f2; border:1px solid #fecdd3; color:#991b1b; padding:0.75rem 1rem; border-radius:8px; font-size:0.85rem; font-weight:600;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> No subject assigned to your account yet. Contact your HOD / Principal to assign your course.
+                                </div>
+                            <% } else { %>
+                                <select name="subject" id="subject" class="form-control" required>
+                                    <% for (int si = 0; si < mySubjects.size(); si++) {
+                                        String sub = mySubjects.get(si);
+                                    %>
+                                    <option value="<%= sub %>" <%= si == 0 ? "selected" : "" %>>
+                                        <%= sub %>
+                                    </option>
+                                    <% } %>
+                                </select>
+                                <% if (!isPrincipal) { %>
+                                    <small style="color:var(--text-muted); font-size:0.76rem; display:block; margin-top:0.35rem;">
+                                        <i class="fa-solid fa-lock"></i> Restricted to your assigned course(s) only.
+                                    </small>
+                                <% } %>
+                            <% } %>
                         </div>
 
                         <div class="form-group">
@@ -238,8 +279,11 @@
                                 <%
                                     boolean hasDiv = false;
                                     try {
-                                        Statement stD = con.createStatement();
-                                        ResultSet rsD = stD.executeQuery("SELECT DISTINCT division FROM students ORDER BY division");
+                                        PreparedStatement psD = isPrincipal
+                                            ? con.prepareStatement("SELECT DISTINCT division FROM students ORDER BY division")
+                                            : con.prepareStatement("SELECT DISTINCT division FROM students WHERE department=? ORDER BY division");
+                                        if (!isPrincipal) psD.setString(1, departmentName);
+                                        ResultSet rsD = psD.executeQuery();
                                         while (rsD.next()) {
                                             hasDiv = true;
                                             String d = rsD.getString("division");
@@ -248,7 +292,7 @@
                                 <%
                                         }
                                         rsD.close();
-                                        stD.close();
+                                        psD.close();
                                     } catch (Exception e) {}
 
                                     if (!hasDiv) {
@@ -259,7 +303,7 @@
                             </select>
                         </div>
 
-                        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1rem; margin-top:0.5rem;">
+                        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1rem; margin-top:0.5rem;" <%= mySubjects.isEmpty() ? "disabled" : "" %>>
                             <i class="fa-solid fa-arrow-right"></i> Start Roll Call
                         </button>
                     </form>
@@ -269,7 +313,7 @@
             <!-- Quick Features Card in Soft Light Amber Tint -->
             <div class="card card-light-amber" style="margin-bottom:0;">
                 <div class="card-header">
-                    <h2><i class="fa-solid fa-lightbulb" style="color:var(--warning);"></i> MCA Classroom Roll Call Guidelines</h2>
+                    <h2><i class="fa-solid fa-lightbulb" style="color:var(--warning);"></i> Classroom Roll Call Guidelines</h2>
                 </div>
                 <div class="card-body">
                     <ul style="list-style:none; display:flex; flex-direction:column; gap:1.25rem;">
@@ -289,7 +333,7 @@
                             </div>
                             <div>
                                 <strong style="font-size:0.95rem; color:var(--text-main);">Manage Student Roster</strong>
-                                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">Need to enroll students or import a batch list? Manage your roster anytime in <a href="manage_students.jsp" style="color:var(--primary); font-weight:700;">Manage Students</a>.</p>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">Need to enroll students or update parent details? Manage your roster anytime in <a href="manage_students.jsp" style="color:var(--primary); font-weight:700;">Manage Students</a>.</p>
                             </div>
                         </li>
 
@@ -299,7 +343,7 @@
                             </div>
                             <div>
                                 <strong style="font-size:0.95rem; color:var(--text-main);">75% University Mandatory Compliance</strong>
-                                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">All records contribute directly to university exam eligibility monitored by Head of Dept <strong>Dr. Manjula Sanjay Koti</strong>.</p>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">All records contribute directly to exam eligibility monitored by <strong><%= adminName %></strong> (<%= institutionName %>).</p>
                             </div>
                         </li>
                     </ul>
@@ -310,7 +354,7 @@
         <!-- Today's Attendance Sessions Overview Table with Soft Light Green Header -->
         <div class="card">
             <div class="card-header" style="background:#f0fdf4; border-bottom:1px solid #bbf7d0;">
-                <h2><i class="fa-solid fa-list-check" style="color:var(--success);"></i> Today's Conducted Sessions (<%= todayDate %>)</h2>
+                <h2><i class="fa-solid fa-list-check" style="color:var(--success);"></i> <%= isPrincipal ? "Today's Conducted Sessions" : "Your Conducted Sessions Today" %> (<%= todayDate %>)</h2>
                 <a href="teacher_report.jsp?rdate=<%= todayDate %>&show=1" class="btn btn-outline btn-sm">Full Report</a>
             </div>
             <div class="table-responsive">
@@ -329,23 +373,25 @@
                         <%
                             boolean hasTodayData = false;
                             try {
-                                PreparedStatement psToday = con.prepareStatement(
-                                    "SELECT a.subject, COUNT(*) as total, SUM(CASE WHEN a.status='P' THEN 1 ELSE 0 END) as pres, " +
-                                    "SUM(CASE WHEN a.status='A' THEN 1 ELSE 0 END) as abs " +
-                                    "FROM attendance a WHERE a.date=? GROUP BY a.subject ORDER BY a.subject");
+                                String todaySql = isPrincipal
+                                    ? "SELECT a.subject, st.division, COUNT(*) as total, SUM(CASE WHEN a.status='P' THEN 1 ELSE 0 END) as pres, SUM(CASE WHEN a.status='A' THEN 1 ELSE 0 END) as abs FROM attendance a JOIN students st ON a.student_id=st.id WHERE a.date=? GROUP BY a.subject, st.division ORDER BY a.subject, st.division"
+                                    : "SELECT a.subject, st.division, COUNT(*) as total, SUM(CASE WHEN a.status='P' THEN 1 ELSE 0 END) as pres, SUM(CASE WHEN a.status='A' THEN 1 ELSE 0 END) as abs FROM attendance a JOIN students st ON a.student_id=st.id JOIN subjects s ON a.subject=s.subject_name WHERE a.date=? AND s.faculty_username=? GROUP BY a.subject, st.division ORDER BY a.subject, st.division";
+                                PreparedStatement psToday = con.prepareStatement(todaySql);
                                 psToday.setString(1, todayDate);
+                                if (!isPrincipal) psToday.setString(2, username);
                                 ResultSet rsToday = psToday.executeQuery();
 
                                 while (rsToday.next()) {
                                     hasTodayData = true;
                                     String sub = rsToday.getString("subject");
+                                    String sdiv = rsToday.getString("division");
                                     int tot = rsToday.getInt("total");
                                     int pres = rsToday.getInt("pres");
                                     int ab = rsToday.getInt("abs");
                                     double pct = (tot > 0) ? (pres * 100.0 / tot) : 0;
                         %>
                         <tr>
-                            <td><strong><%= sub %></strong></td>
+                            <td><strong><%= sub %></strong> <span class="badge" style="background:#f1f5f9; color:#334155; font-size:0.7rem;">Div <%= sdiv %></span></td>
                             <td><span class="badge badge-info"><%= tot %></span></td>
                             <td><span class="badge badge-present"><%= pres %></span></td>
                             <td><span class="badge badge-absent"><%= ab %></span></td>
@@ -355,7 +401,7 @@
                                 </strong>
                             </td>
                             <td style="text-align: right;">
-                                <a href="take_attendance.jsp?date=<%= todayDate %>&subject=<%= java.net.URLEncoder.encode(sub, "UTF-8") %>&division=A" class="btn btn-outline btn-sm">
+                                <a href="take_attendance.jsp?date=<%= todayDate %>&subject=<%= java.net.URLEncoder.encode(sub, "UTF-8") %>&division=<%= sdiv %>" class="btn btn-outline btn-sm">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit
                                 </a>
                             </td>
@@ -371,7 +417,7 @@
                         <tr>
                             <td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">
                                 <i class="fa-regular fa-clipboard" style="font-size:2rem; margin-bottom:0.5rem; display:block; opacity:0.5;"></i>
-                                No attendance sessions have been conducted yet today. Select your MCA subject above to start roll call!
+                                No attendance sessions have been conducted yet today. Select your assigned subject above to start roll call!
                             </td>
                         </tr>
                         <% } %>

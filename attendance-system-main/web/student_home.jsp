@@ -15,43 +15,30 @@
   String fromDate = request.getParameter("from_date");
   String toDate = request.getParameter("to_date");
 
-  String prefSuccessMsg = "";
-  String prefErrorMsg = "";
-
-  // Handle Parent Preferences Update
-  if ("POST".equalsIgnoreCase(request.getMethod()) && "update_parent_preferences".equals(request.getParameter("action"))) {
-      request.setCharacterEncoding("UTF-8");
-      String newPName = request.getParameter("parent_name") != null ? request.getParameter("parent_name").trim() : "";
-      String newPMail = request.getParameter("parent_email") != null ? request.getParameter("parent_email").trim() : "";
-      String newPPhone = request.getParameter("parent_phone") != null ? request.getParameter("parent_phone").trim() : "";
-      String newPLang = request.getParameter("preferred_language") != null ? request.getParameter("preferred_language").trim() : "English";
-      if (newPLang.isEmpty()) newPLang = "English";
-
-      try {
-          PreparedStatement psUpd = con.prepareStatement(
-              "UPDATE students SET parent_name=?, parent_email=?, parent_phone=?, preferred_language=? WHERE id=?");
-          psUpd.setString(1, newPName.isEmpty() ? null : newPName);
-          psUpd.setString(2, newPMail.isEmpty() ? null : newPMail);
-          psUpd.setString(3, newPPhone.isEmpty() ? null : newPPhone);
-          psUpd.setString(4, newPLang);
-          psUpd.setInt(5, studentId);
-          psUpd.executeUpdate();
-          psUpd.close();
-          prefSuccessMsg = "Parent notification details and language updated successfully to " + newPLang + "!";
-      } catch (Exception ex) {
-          prefErrorMsg = "Error updating preferences: " + ex.getMessage();
+  // Load institution settings
+  String institutionName = "SmartAttend College ERP";
+  try {
+      Statement stC = con.createStatement();
+      ResultSet rsC = stC.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+      while (rsC.next()) {
+          if ("institution_name".equals(rsC.getString("setting_key")) && rsC.getString("setting_value") != null) {
+              institutionName = rsC.getString("setting_value");
+          }
       }
-  }
+      rsC.close();
+      stC.close();
+  } catch (Exception e) {}
 
-  // Load student's registered parent details & language
+  // Load student's registered parent details & language (Read-Only for students)
   String studentParentName = "";
   String studentParentEmail = "";
   String studentParentPhone = "";
   String studentParentLang = "English";
+  String studentDepartment = "Master of Computer Applications";
 
   try {
       PreparedStatement psStu = con.prepareStatement(
-          "SELECT parent_name, parent_email, parent_phone, preferred_language FROM students WHERE id=?");
+          "SELECT parent_name, parent_email, parent_phone, preferred_language, department FROM students WHERE id=?");
       psStu.setInt(1, studentId);
       ResultSet rsStu = psStu.executeQuery();
       if (rsStu.next()) {
@@ -59,6 +46,9 @@
           studentParentEmail = rsStu.getString("parent_email") != null ? rsStu.getString("parent_email") : "";
           studentParentPhone = rsStu.getString("parent_phone") != null ? rsStu.getString("parent_phone") : "";
           studentParentLang = rsStu.getString("preferred_language") != null ? rsStu.getString("preferred_language") : "English";
+          if (rsStu.getString("department") != null && !rsStu.getString("department").trim().isEmpty()) {
+              studentDepartment = rsStu.getString("department");
+          }
       }
       rsStu.close();
       psStu.close();
@@ -164,10 +154,10 @@
                 <i class="fa-solid fa-users-rectangle"></i> Division: <strong><%= division != null ? division : "A" %></strong>
               </span>
               <span class="meta-chip">
-                <i class="fa-solid fa-book-bookmark"></i> Program: <strong>Master of Computer Applications (MCA)</strong>
+                <i class="fa-solid fa-book-bookmark"></i> Department: <strong><%= studentDepartment %></strong>
               </span>
               <span class="meta-chip">
-                <i class="fa-regular fa-calendar-check"></i> Academic Session: <strong>2026 – 2027</strong>
+                <i class="fa-regular fa-calendar-check"></i> Institution: <strong><%= institutionName %></strong>
               </span>
             </div>
           </div>
@@ -258,15 +248,15 @@
       </div>
     </div>
 
-    <!-- Parent Notification & Alert Language Preferences Card -->
+    <!-- Registered Parent / Guardian Contact Card (Read-Only) -->
     <div class="card" style="margin-bottom:1.5rem; border:1.5px solid #cbd5e1; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
       <div class="card-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
           <h2 style="font-size:1.1rem; color:#0f172a; margin:0;">
-            <i class="fa-solid fa-envelope-open-text" style="color:var(--primary);"></i> Parent Notification & Language Preferences
+            <i class="fa-solid fa-envelope-open-text" style="color:var(--primary);"></i> Registered Parent / Guardian Notification Details
           </h2>
           <p style="font-size:0.8rem; color:var(--text-muted); margin:0.2rem 0 0 0;">
-            Absence notices are delivered in <strong>English by default</strong>. Parents may update contact details and switch preferred language below.
+            <i class="fa-solid fa-lock" style="color:#64748b;"></i> Read-Only — Contact your Faculty Advisor or HOD to register or update parent details.
           </p>
         </div>
         <div>
@@ -275,62 +265,44 @@
           </span>
         </div>
       </div>
-      <div class="card-body" style="padding:1.35rem 1.75rem;">
-        <% if (!prefSuccessMsg.isEmpty()) { %>
-          <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; color:#065f46; padding:0.75rem 1rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.88rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;">
-            <i class="fa-solid fa-circle-check" style="font-size:1.1rem; color:#059669;"></i>
-            <span><%= prefSuccessMsg %></span>
-          </div>
-        <% } %>
-        <% if (!prefErrorMsg.isEmpty()) { %>
-          <div style="background:#fff1f2; border:1.5px solid #fecdd3; color:#be123c; padding:0.75rem 1rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.88rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;">
-            <i class="fa-solid fa-circle-exclamation" style="font-size:1.1rem; color:#e11d48;"></i>
-            <span><%= prefErrorMsg %></span>
-          </div>
-        <% } %>
-
-        <form method="post" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:1rem; align-items:end;">
-          <input type="hidden" name="action" value="update_parent_preferences">
-          
-          <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem; display:block;">
+      <div class="card-body" style="padding:1.25rem 1.75rem;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:1rem;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">
+            <div style="font-size:0.74rem; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:0.25rem;">
               <i class="fa-solid fa-user-shield" style="color:#7c3aed;"></i> Parent / Guardian Name
-            </label>
-            <input type="text" name="parent_name" class="form-control" style="background:#ffffff;" placeholder="e.g. Mr. Shankara / Mrs. Rekha" value="<%= studentParentName %>">
+            </div>
+            <div style="font-size:0.95rem; font-weight:700; color:#0f172a;">
+              <%= !studentParentName.isEmpty() ? studentParentName : "<span style='color:#94a3b8; font-style:italic; font-weight:500;'>Not registered yet</span>" %>
+            </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem; display:block;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">
+            <div style="font-size:0.74rem; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:0.25rem;">
               <i class="fa-solid fa-phone" style="color:var(--success);"></i> Parent Mobile (SMS)
-            </label>
-            <input type="tel" name="parent_phone" class="form-control" style="background:#ffffff;" placeholder="e.g. +91 98765 43210" value="<%= studentParentPhone %>">
+            </div>
+            <div style="font-size:0.95rem; font-weight:700; color:#0f172a;">
+              <%= !studentParentPhone.isEmpty() ? studentParentPhone : "<span style='color:#94a3b8; font-style:italic; font-weight:500;'>Not registered yet</span>" %>
+            </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem; display:block;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">
+            <div style="font-size:0.74rem; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:0.25rem;">
               <i class="fa-solid fa-envelope" style="color:var(--primary);"></i> Parent Email (Notice)
-            </label>
-            <input type="email" name="parent_email" class="form-control" style="background:#ffffff;" placeholder="e.g. parent@gmail.com" value="<%= studentParentEmail %>">
+            </div>
+            <div style="font-size:0.95rem; font-weight:700; color:#0f172a; word-break:break-all;">
+              <%= !studentParentEmail.isEmpty() ? studentParentEmail : "<span style='color:#94a3b8; font-style:italic; font-weight:500;'>Not registered yet</span>" %>
+            </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem; display:block;">
-              <i class="fa-solid fa-language" style="color:#2563eb;"></i> Preferred Notice Language
-            </label>
-            <select name="preferred_language" class="form-control" style="background:#ffffff; font-weight:700;">
-              <option value="English" <%= "English".equalsIgnoreCase(studentParentLang) ? "selected" : "" %>>English (Default)</option>
-              <option value="Kannada" <%= "Kannada".equalsIgnoreCase(studentParentLang) ? "selected" : "" %>>Kannada (ಕನ್ನಡ)</option>
-              <option value="Hindi" <%= "Hindi".equalsIgnoreCase(studentParentLang) ? "selected" : "" %>>Hindi (हिंदी)</option>
-              <option value="Telugu" <%= "Telugu".equalsIgnoreCase(studentParentLang) ? "selected" : "" %>>Telugu (తెలుగు)</option>
-            </select>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem;">
+            <div style="font-size:0.74rem; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:0.25rem;">
+              <i class="fa-solid fa-language" style="color:#2563eb;"></i> Notice Language
+            </div>
+            <div style="font-size:0.95rem; font-weight:700; color:#0f172a;">
+              <%= studentParentLang %>
+            </div>
           </div>
-
-          <div>
-            <button type="submit" class="btn btn-primary" style="width:100%; height:42px; display:inline-flex; align-items:center; justify-content:center; gap:0.45rem;">
-              <i class="fa-solid fa-floppy-disk"></i> Save Preferences
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
 

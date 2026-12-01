@@ -1,21 +1,62 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.sql.*" %>
+<%@ page import="java.sql.*, java.util.List, java.util.ArrayList" %>
 <%@ include file="db.jsp" %>
 <%
 String message = "";
+String institutionName = "SmartAttend College ERP";
+List<String> deptList = new ArrayList<>();
+List<String> divList = new ArrayList<>();
+
+try {
+    if (con != null) {
+        Statement st = con.createStatement();
+        ResultSet rsSet = st.executeQuery("SELECT setting_key, setting_value FROM college_settings");
+        while (rsSet.next()) {
+            if ("institution_name".equals(rsSet.getString("setting_key")) && rsSet.getString("setting_value") != null) {
+                institutionName = rsSet.getString("setting_value");
+            }
+        }
+        rsSet.close();
+
+        ResultSet rsD = st.executeQuery("SELECT DISTINCT department FROM students ORDER BY department");
+        while (rsD.next()) deptList.add(rsD.getString("department"));
+        rsD.close();
+        if (deptList.isEmpty()) {
+            ResultSet rsD2 = st.executeQuery("SELECT dept_name FROM departments ORDER BY dept_name");
+            while (rsD2.next()) deptList.add(rsD2.getString("dept_name"));
+            rsD2.close();
+        }
+        if (deptList.isEmpty()) deptList.add("Master of Computer Applications");
+
+        ResultSet rsDiv = st.executeQuery("SELECT DISTINCT division FROM students ORDER BY division");
+        while (rsDiv.next()) divList.add(rsDiv.getString("division"));
+        rsDiv.close();
+        if (divList.isEmpty()) { divList.add("A"); divList.add("B"); }
+        st.close();
+    }
+} catch (Exception e) {}
 
 if (request.getMethod().equalsIgnoreCase("POST")) {
     try {
         String rollParam = request.getParameter("roll_no");
         String divParam = request.getParameter("division");
+        String deptParam = request.getParameter("department");
 
         if (rollParam != null && divParam != null) {
             int roll = Integer.parseInt(rollParam.trim());
             String div = divParam.trim().toUpperCase();
 
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM students WHERE roll_no=? AND UPPER(division)=?");
-            ps.setInt(1, roll);
-            ps.setString(2, div);
+            PreparedStatement ps;
+            if (deptParam != null && !deptParam.trim().isEmpty()) {
+                ps = con.prepareStatement("SELECT * FROM students WHERE roll_no=? AND UPPER(division)=? AND department=?");
+                ps.setInt(1, roll);
+                ps.setString(2, div);
+                ps.setString(3, deptParam.trim());
+            } else {
+                ps = con.prepareStatement("SELECT * FROM students WHERE roll_no=? AND UPPER(division)=?");
+                ps.setInt(1, roll);
+                ps.setString(2, div);
+            }
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -23,6 +64,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                 session.setAttribute("student_name", rs.getString("name"));
                 session.setAttribute("roll_no", roll);
                 session.setAttribute("division", div);
+                session.setAttribute("department", rs.getString("department"));
                 session.setAttribute("role", "student");
                 response.sendRedirect("student_home.jsp");
                 return;
@@ -62,14 +104,17 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
         }
 
         .top-inst-bar {
-            background: rgba(255, 255, 255, 0.85);
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid #cbd5e1;
-            padding: 0.65rem 2rem;
+            padding: 0.7rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
             font-size: 0.82rem;
             color: #475569;
         }
@@ -85,11 +130,12 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
             background: #f0fdf4;
             color: #047857;
             border: 1px solid #a7f3d0;
-            padding: 0.2rem 0.6rem;
+            padding: 0.2rem 0.65rem;
             border-radius: 9999px;
             font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            white-space: nowrap;
         }
 
         .top-inst-right {
@@ -99,6 +145,12 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
             font-weight: 600;
         }
 
+        .top-inst-right > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
         .status-dot {
             width: 8px;
             height: 8px;
@@ -106,6 +158,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
             border-radius: 50%;
             display: inline-block;
             box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            flex-shrink: 0;
         }
 
         .portal-container {
@@ -537,12 +590,12 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
     <div class="top-inst-bar">
         <div class="top-inst-left">
             <i class="fa-solid fa-graduation-cap" style="color:#059669;"></i>
-            <span>Department of Master of Computer Applications (MCA)</span>
-            <span class="top-inst-badge">MCA Student Portal</span>
+            <span>SmartAttend &bull; <%= institutionName %></span>
+            <span class="top-inst-badge">Student Portal</span>
         </div>
         <div class="top-inst-right">
             <span><i class="fa-regular fa-calendar-check" style="color:#059669;"></i> Session: 2026–2027</span>
-            <span><span class="status-dot"></span> Student Portal Online</span>
+            <span><span class="status-dot"></span> Portal Online</span>
         </div>
     </div>
 
@@ -588,7 +641,7 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                         </div>
                         <h3>Subject Breakdown</h3>
                     </div>
-                    <p>Track attendance per subject: Deep Learning, Generative AI, DevOps, Cloud Essentials, Full Stack, Software Testing, Cyber Security.</p>
+                    <p>Track attendance across all your department courses with real-time lecture counts and subject percentages.</p>
                 </div>
 
                 <!-- Card 3: Soft Light Purple -->
@@ -620,15 +673,15 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                 <div class="stat-item">
                     <div class="stat-item-icon"><i class="fa-solid fa-users"></i></div>
                     <div class="stat-item-text">
-                        <strong>MCA Roster</strong>
-                        <span>Class Roster</span>
+                        <strong>All Depts</strong>
+                        <span>Multi-Department</span>
                     </div>
                 </div>
                 <div class="stat-item">
                     <div class="stat-item-icon" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;"><i class="fa-solid fa-door-open"></i></div>
                     <div class="stat-item-text">
-                        <strong>Divisions A & B</strong>
-                        <span>MCA Department</span>
+                        <strong>Live Sync</strong>
+                        <span>Real-Time Ledger</span>
                     </div>
                 </div>
                 <div class="stat-item">
@@ -685,14 +738,24 @@ if (request.getMethod().equalsIgnoreCase("POST")) {
                     <!-- Main Student Login Form -->
                     <form method="post">
                         <div class="input-floating-group">
-                            <input type="number" name="roll_no" id="roll_no" placeholder="Roll Number (e.g. 52)" required min="1" max="100">
+                            <select name="department" id="department" required>
+                                <% for (String d : deptList) { %>
+                                    <option value="<%= d %>"><%= d %></option>
+                                <% } %>
+                            </select>
+                            <i class="fa-solid fa-building-columns field-icon"></i>
+                        </div>
+
+                        <div class="input-floating-group">
+                            <input type="number" name="roll_no" id="roll_no" placeholder="Roll Number (e.g. 36)" required min="1" max="9999">
                             <i class="fa-solid fa-hashtag field-icon"></i>
                         </div>
 
                         <div class="input-floating-group">
                             <select name="division" id="division" required>
-                                <option value="A" selected>Division A (MCA Section A)</option>
-                                <option value="B">Division B (MCA Section B)</option>
+                                <% for (String dv : divList) { %>
+                                    <option value="<%= dv %>">Division <%= dv %></option>
+                                <% } %>
                             </select>
                             <i class="fa-solid fa-layer-group field-icon"></i>
                         </div>
