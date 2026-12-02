@@ -130,7 +130,9 @@
                     <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Executive Overview</a></li>
                     <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
                 <% } %>
-                <li><a href="teacher_home.jsp" class="nav-link active"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
+                <li><a href="teacher_home.jsp" class="nav-link active"><i class="fa-solid fa-calendar-check"></i> Dashboard</a></li>
+                <li><a href="ai_attendance.jsp" class="nav-link"><i class="fa-solid fa-camera"></i> AI Attendance</a></li>
+                <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registration</a></li>
                 <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
                 <li><a href="teacher_report.jsp" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
@@ -179,7 +181,13 @@
                     </div>
                 </div>
 
-                <div class="profile-card-actions">
+                <div class="profile-card-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <a href="ai_attendance.jsp" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-camera"></i> Launch AI Face Attendance
+                    </a>
+                    <a href="face_registration.jsp" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-id-card-clip"></i> Face Registration
+                    </a>
                     <a href="manage_students.jsp" class="btn btn-outline btn-sm">
                         <i class="fa-solid fa-user-plus"></i> Add Students
                     </a>
@@ -242,11 +250,29 @@
                     <h2><i class="fa-solid fa-clipboard-check" style="color:var(--primary);"></i> Take Roll Call</h2>
                 </div>
                 <div class="card-body">
-                    <form method="get" action="take_attendance.jsp">
-                        
+                    <form method="get" action="take_attendance.jsp" id="launchAttendanceForm" onsubmit="return routeAttendanceFormat();">
                         <div class="form-group">
-                            <label for="date"><i class="fa-solid fa-calendar"></i> Attendance Date</label>
-                            <input type="date" name="date" id="date" class="form-control" value="<%= todayDate %>" required>
+                            <label for="attendanceFormat"><i class="fa-solid fa-sliders"></i> Attendance Format</label>
+                            <select id="attendanceFormat" class="form-control" style="font-weight:700; color:#1e3a8a; background:#eff6ff; border-color:#93c5fd;">
+                                <option value="MANUAL" selected>Manual Roll Call (Standard Sheet)</option>
+                                <option value="AI_FACE">AI Face Recognition Attendance (Camera Scan)</option>
+                            </select>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+                            <div class="form-group">
+                                <label for="date"><i class="fa-solid fa-calendar"></i> Attendance Date</label>
+                                <input type="date" name="date" id="date" class="form-control" value="<%= todayDate %>" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="semester"><i class="fa-solid fa-layer-group"></i> Semester</label>
+                                <select name="semester" id="semester" class="form-control">
+                                    <option value="Sem 1" selected>Sem 1</option>
+                                    <option value="Sem 2">Sem 2</option>
+                                    <option value="Sem 3">Sem 3</option>
+                                    <option value="Sem 4">Sem 4</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -304,9 +330,26 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1rem; margin-top:0.5rem;" <%= mySubjects.isEmpty() ? "disabled" : "" %>>
-                            <i class="fa-solid fa-arrow-right"></i> Start Roll Call
+                            <i class="fa-solid fa-arrow-right"></i> Start Attendance Session
                         </button>
                     </form>
+                    <script>
+                        function routeAttendanceFormat() {
+                            const fmt = document.getElementById('attendanceFormat').value;
+                            if (fmt === 'AI_FACE') {
+                                const d = document.getElementById('date').value;
+                                const s = document.getElementById('subject').value;
+                                const div = document.getElementById('division').value;
+                                const sem = document.getElementById('semester').value;
+                                location.href = 'ai_attendance.jsp?date=' + encodeURIComponent(d) +
+                                                '&subject=' + encodeURIComponent(s) +
+                                                '&division=' + encodeURIComponent(div) +
+                                                '&semester=' + encodeURIComponent(sem);
+                                return false;
+                            }
+                            return true;
+                        }
+                    </script>
                 </div>
             </div>
 

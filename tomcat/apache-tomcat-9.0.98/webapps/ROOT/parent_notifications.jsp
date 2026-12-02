@@ -3,6 +3,7 @@
 <%@ page import="java.util.List, java.util.ArrayList, java.util.Map, java.util.HashMap" %>
 <%@ include file="db.jsp" %>
 <%@ include file="mail_helper.jsp" %>
+<%@ include file="sms_helper.jsp" %>
 <%
     if (session == null || session.getAttribute("username") == null) {
         response.sendRedirect("login.jsp");
@@ -14,6 +15,8 @@
 
     String smtpMsg = "";
     String smtpStatusType = "info";
+    String smsMsg = "";
+    String smsStatusType = "info";
 
     // Handle SMTP configuration & test email
     if ("POST".equalsIgnoreCase(request.getMethod())) {
@@ -80,16 +83,17 @@
                             String res = MailService.sendEmail(host, port, user, pass, fromName, to, sub, body);
                             String newStatus = "SUCCESS".equals(res) ? ("Delivered to " + to) : ("Failed: " + res);
                             if (newStatus.length() > 250) newStatus = newStatus.substring(0, 247) + "...";
-                            try (PreparedStatement psUpd = con.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?")) {
+                            try (PreparedStatement psUpd = con.prepareStatement("UPDATE parent_notifications SET status=?, email_status=?, retry_count=COALESCE(retry_count,0)+1 WHERE id=?")) {
                                 psUpd.setString(1, newStatus);
-                                psUpd.setInt(2, nid);
+                                psUpd.setString(2, newStatus);
+                                psUpd.setInt(3, nid);
                                 psUpd.executeUpdate();
                             }
                             if ("SUCCESS".equals(res)) {
-                                smtpMsg = "Resent notice #" + nid + " successfully to " + to + "!";
+                                smtpMsg = "Resent email notice #" + nid + " successfully to " + to + "!";
                                 smtpStatusType = "success";
                             } else {
-                                smtpMsg = "Resend failed for #" + nid + ": " + res;
+                                smtpMsg = "Email resend failed for #" + nid + ": " + res;
                                 smtpStatusType = "error";
                             }
                         }
@@ -102,10 +106,14 @@
         }
     }
 
-    // Load current SMTP & college config
+    // Load current SMTP, SMS & college config
     String currentSmtpUser = "nagarajvatagal87@gmail.com";
     String currentSmtpPass = "";
     String currentSmtpName = "SmartAttend College ERP";
+    String currentSmsProvider = "none";
+    String currentSmsKey = "";
+    String currentSmsSender = "SMRTAT";
+    String currentSmsTemplate = "Dear Parent, Your ward {student_name}, Roll Number {roll_no}, was marked ABSENT for {subject} on {date}. Please contact the respective faculty for further information.";
     String institutionName = "College Attendance ERP";
     String adminFullName = "HOD / Principal";
     String userDept = "Master of Computer Applications";
@@ -132,6 +140,10 @@
             if ("mail_sender_email".equals(k)) currentSmtpUser = v;
             if ("mail_sender_password".equals(k)) currentSmtpPass = v;
             if ("mail_sender_name".equals(k)) currentSmtpName = v;
+            if ("sms_provider".equals(k)) currentSmsProvider = v;
+            if ("sms_api_key".equals(k)) currentSmsKey = v;
+            if ("sms_sender_id".equals(k)) currentSmsSender = v;
+            if ("sms_template_absent".equals(k)) currentSmsTemplate = v;
             if ("institution_name".equals(k)) institutionName = v;
             if ("admin_name".equals(k)) adminFullName = v;
         }
@@ -193,7 +205,14 @@
                 n.put("email_subject", rs.getString("email_subject"));
                 n.put("message_body", rs.getString("message_body"));
                 n.put("channel", rs.getString("channel"));
-                n.put("status", rs.getString("status"));
+                String stRaw = rs.getString("status");
+                String emSt = rs.getString("email_status");
+                String smSt = rs.getString("sms_status");
+                if (emSt == null || emSt.trim().isEmpty()) emSt = stRaw != null ? stRaw : "Queued";
+                if (smSt == null || smSt.trim().isEmpty()) smSt = "SMS Gateway Not Configured";
+                n.put("status", stRaw != null ? stRaw : "Queued");
+                n.put("email_status", emSt);
+                n.put("sms_status", smSt);
                 n.put("created_at", String.valueOf(rs.getTimestamp("created_at")));
 
                 if ("Kannada".equalsIgnoreCase(lang)) countKn++;
@@ -251,9 +270,12 @@
                 <% if ("principal".equalsIgnoreCase(role)) { %>
                     <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
                     <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                    <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registry</a></li>
                     <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-users"></i> Students</a></li>
                 <% } else { %>
-                    <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
+                    <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Dashboard</a></li>
+                    <li><a href="ai_attendance.jsp" class="nav-link"><i class="fa-solid fa-camera"></i> AI Attendance</a></li>
+                    <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registration</a></li>
                     <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <% } %>
                 <li><a href="parent_notifications.jsp" class="nav-link active"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
@@ -471,14 +493,15 @@
                 <table class="custom-table" id="notifTable">
                     <thead>
                         <tr>
-                            <th style="width: 80px;">Roll</th>
+                            <th style="width: 70px;">Roll</th>
                             <th>Student Name</th>
                             <th>Course / Subject</th>
-                            <th>Parent Details</th>
-                            <th>Notice Language</th>
-                            <th>Lecture Date</th>
-                            <th>Status</th>
-                            <th style="text-align: right; width: 140px;">Action</th>
+                            <th>Parent Phone & Email</th>
+                            <th>Language</th>
+                            <th>Date</th>
+                            <th>Email Delivery</th>
+                            <th>WhatsApp / Phone Alert</th>
+                            <th style="text-align: right; width: 200px;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -518,28 +541,51 @@
                             <td><%= n.get("date") %></td>
                             <td>
                                 <%
-                                    String st = n.get("status") != null ? n.get("status") : "Queued";
-                                    boolean stSuccess = st.startsWith("Delivered") || "Dispatched".equalsIgnoreCase(st);
-                                    boolean stFail = st.startsWith("Failed");
-                                    String badgeCls = stSuccess ? "badge-present" : (stFail ? "badge-absent" : "badge-warning");
-                                    String iconCls = stSuccess ? "fa-check-double" : (stFail ? "fa-triangle-exclamation" : "fa-clock");
+                                    String emSt = n.get("email_status") != null ? n.get("email_status") : "Queued";
+                                    boolean emOk = emSt.startsWith("Delivered") || "Dispatched".equalsIgnoreCase(emSt);
+                                    boolean emFail = emSt.startsWith("Failed");
+                                    String emBadge = emOk ? "badge-present" : (emFail ? "badge-absent" : "badge-warning");
+                                    String emIcon = emOk ? "fa-check-double" : (emFail ? "fa-triangle-exclamation" : "fa-clock");
                                 %>
-                                <span class="badge <%= badgeCls %>" style="font-size:0.72rem; white-space:normal; text-align:left;">
-                                    <i class="fa-solid <%= iconCls %>"></i> <%= st %>
+                                <span class="badge <%= emBadge %>" style="font-size:0.71rem; white-space:normal; text-align:left;">
+                                    <i class="fa-solid <%= emIcon %>"></i> <%= emSt %>
                                 </span>
+                            </td>
+                            <td>
+                                <%
+                                    String rawPh = n.get("parent_phone") != null ? n.get("parent_phone").replaceAll("[^0-9]", "") : "";
+                                    if (rawPh.length() == 10) rawPh = "91" + rawPh;
+                                    else if (rawPh.startsWith("0") && rawPh.length() == 11) rawPh = "91" + rawPh.substring(1);
+                                    String waMsg = institutionName + ": Your ward " + n.get("student_name") + " (Roll #" + n.get("roll_no") + ") was marked ABSENT for " + n.get("subject") + " on " + n.get("date") + ".";
+                                    String waUrl = !rawPh.isEmpty() ? ("https://wa.me/" + rawPh + "?text=" + java.net.URLEncoder.encode(waMsg, "UTF-8")) : "";
+                                %>
+                                <% if (!rawPh.isEmpty()) { %>
+                                    <span class="badge badge-present" style="font-size:0.71rem; background:#dcfce7; color:#15803d; border:1px solid #86efac;">
+                                        <i class="fa-brands fa-whatsapp"></i> WhatsApp Ready
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge badge-warning" style="font-size:0.71rem;">
+                                        <i class="fa-solid fa-phone-slash"></i> No Phone Registered
+                                    </span>
+                                <% } %>
                             </td>
                             <td style="text-align: right; white-space:nowrap;">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="showMailModal(<%= i %>)">
                                     <i class="fa-regular fa-envelope"></i> View
                                 </button>
-                                <% if (!st.startsWith("Delivered") && n.get("parent_email") != null && n.get("parent_email").contains("@")) { %>
+                                <% if (!emSt.startsWith("Delivered") && n.get("parent_email") != null && n.get("parent_email").contains("@")) { %>
                                     <form method="post" action="parent_notifications.jsp" style="display:inline;">
                                         <input type="hidden" name="action" value="resend">
                                         <input type="hidden" name="notif_id" value="<%= n.get("id") %>">
                                         <button type="submit" class="btn btn-outline btn-sm" style="color:#2563eb; border-color:#93c5fd;" title="Retry Email Dispatch">
-                                            <i class="fa-solid fa-rotate-right"></i> Retry
+                                            <i class="fa-solid fa-rotate-right"></i> Email
                                         </button>
                                     </form>
+                                <% } %>
+                                <% if (!rawPh.isEmpty()) { %>
+                                    <a href="<%= waUrl %>" target="_blank" class="btn btn-outline btn-sm" style="color:#15803d; border-color:#86efac; background:#dcfce7; font-weight:700;" title="Send Direct WhatsApp Alert">
+                                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                                    </a>
                                 <% } %>
                             </td>
                         </tr>
@@ -547,7 +593,7 @@
 
                         <% if (notifList.isEmpty()) { %>
                         <tr>
-                            <td colspan="8" style="text-align:center; padding:3rem 1.5rem; color:var(--text-muted);">
+                            <td colspan="9" style="text-align:center; padding:3rem 1.5rem; color:var(--text-muted);">
                                 <i class="fa-regular fa-envelope-open" style="font-size:2.5rem; margin-bottom:0.75rem; display:block; opacity:0.35; color:#2563eb;"></i>
                                 <h3 style="font-size:1.15rem; color:#1e293b; margin-bottom:0.35rem;">No Parent Absentee Alerts Recorded Yet</h3>
                                 <p style="font-size:0.85rem; max-width:460px; margin:auto;">

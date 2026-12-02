@@ -63,10 +63,14 @@
                 String pPhone = request.getParameter("parent_phone") != null ? request.getParameter("parent_phone").trim() : "";
                 String pLang = request.getParameter("preferred_language") != null ? request.getParameter("preferred_language").trim() : "English";
                 if (pLang.isEmpty()) pLang = "English";
+                String facePhoto = request.getParameter("face_photo") != null ? request.getParameter("face_photo").trim() : "";
+                String faceDesc = request.getParameter("face_descriptor") != null ? request.getParameter("face_descriptor").trim() : "";
 
                 String pNameVal = pName.isEmpty() ? null : pName;
                 String pEmailVal = pEmail.isEmpty() ? null : pEmail;
                 String pPhoneVal = pPhone.isEmpty() ? null : pPhone;
+                String facePhotoVal = facePhoto.isEmpty() ? null : facePhoto;
+                String faceDescVal = faceDesc.isEmpty() ? null : faceDesc;
 
                 PreparedStatement check = con.prepareStatement("SELECT id FROM students WHERE roll_no=? AND division=? AND department=?");
                 check.setInt(1, roll);
@@ -77,7 +81,7 @@
                     errorMsg = "Roll No " + roll + " already exists in " + dept + " (Division " + div + ")!";
                 } else {
                     PreparedStatement ins = con.prepareStatement(
-                        "INSERT INTO students (roll_no, name, division, department, parent_name, parent_email, parent_phone, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                        "INSERT INTO students (roll_no, name, division, department, parent_name, parent_email, parent_phone, preferred_language, face_photo, face_descriptor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     ins.setInt(1, roll);
                     ins.setString(2, name);
                     ins.setString(3, div);
@@ -86,6 +90,8 @@
                     ins.setString(6, pEmailVal);
                     ins.setString(7, pPhoneVal);
                     ins.setString(8, pLang);
+                    ins.setString(9, facePhotoVal);
+                    ins.setString(10, faceDescVal);
                     ins.executeUpdate();
                     ins.close();
                     successMsg = "Student " + name + " (Roll: #" + roll + ", Div: " + div + ", " + dept + ") enrolled successfully!";
@@ -170,24 +176,44 @@
                 String pPhone = request.getParameter("parent_phone") != null ? request.getParameter("parent_phone").trim() : "";
                 String pLang = request.getParameter("preferred_language") != null ? request.getParameter("preferred_language").trim() : "English";
                 if (pLang.isEmpty()) pLang = "English";
+                String facePhoto = request.getParameter("face_photo") != null ? request.getParameter("face_photo").trim() : "";
+                String faceDesc = request.getParameter("face_descriptor") != null ? request.getParameter("face_descriptor").trim() : "";
 
                 String pNameVal = pName.isEmpty() ? null : pName;
                 String pEmailVal = pEmail.isEmpty() ? null : pEmail;
                 String pPhoneVal = pPhone.isEmpty() ? null : pPhone;
 
-                PreparedStatement upd = con.prepareStatement(
-                    "UPDATE students SET roll_no=?, name=?, division=?, department=?, parent_name=?, parent_email=?, parent_phone=?, preferred_language=? WHERE id=?");
-                upd.setInt(1, roll);
-                upd.setString(2, name);
-                upd.setString(3, div);
-                upd.setString(4, dept);
-                upd.setString(5, pNameVal);
-                upd.setString(6, pEmailVal);
-                upd.setString(7, pPhoneVal);
-                upd.setString(8, pLang);
-                upd.setInt(9, id);
-                upd.executeUpdate();
-                upd.close();
+                if (!facePhoto.isEmpty()) {
+                    PreparedStatement upd = con.prepareStatement(
+                        "UPDATE students SET roll_no=?, name=?, division=?, department=?, parent_name=?, parent_email=?, parent_phone=?, preferred_language=?, face_photo=?, face_descriptor=? WHERE id=?");
+                    upd.setInt(1, roll);
+                    upd.setString(2, name);
+                    upd.setString(3, div);
+                    upd.setString(4, dept);
+                    upd.setString(5, pNameVal);
+                    upd.setString(6, pEmailVal);
+                    upd.setString(7, pPhoneVal);
+                    upd.setString(8, pLang);
+                    upd.setString(9, facePhoto);
+                    upd.setString(10, faceDesc.isEmpty() ? null : faceDesc);
+                    upd.setInt(11, id);
+                    upd.executeUpdate();
+                    upd.close();
+                } else {
+                    PreparedStatement upd = con.prepareStatement(
+                        "UPDATE students SET roll_no=?, name=?, division=?, department=?, parent_name=?, parent_email=?, parent_phone=?, preferred_language=? WHERE id=?");
+                    upd.setInt(1, roll);
+                    upd.setString(2, name);
+                    upd.setString(3, div);
+                    upd.setString(4, dept);
+                    upd.setString(5, pNameVal);
+                    upd.setString(6, pEmailVal);
+                    upd.setString(7, pPhoneVal);
+                    upd.setString(8, pLang);
+                    upd.setInt(9, id);
+                    upd.executeUpdate();
+                    upd.close();
+                }
                 successMsg = "Student and parent details updated successfully!";
 
             } else if ("delete".equalsIgnoreCase(action)) {
@@ -441,7 +467,7 @@
                             try {
                                 String query = "SELECT s.*, "
                                              + "(SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id) as total_lectures, "
-                                             + "(SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id AND a.status = 'Present') as present_lectures "
+                                             + "(SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id AND a.status = 'P') as present_lectures "
                                              + "FROM students s WHERE 1=1 ";
                                 if (!"ALL".equalsIgnoreCase(selectedDiv)) {
                                     query += "AND s.division = ? ";
@@ -473,6 +499,8 @@
                                     String pPhoneRaw = rs.getString("parent_phone");
                                     String pLang = rs.getString("preferred_language");
                                     if (pLang == null || pLang.trim().isEmpty()) pLang = "English";
+                                    String facePhotoRaw = rs.getString("face_photo");
+                                    boolean hasFacePhoto = (facePhotoRaw != null && facePhotoRaw.startsWith("data:image"));
 
                                     int tot = rs.getInt("total_lectures");
                                     int pres = rs.getInt("present_lectures");
@@ -508,9 +536,17 @@
                             <td><strong>#<%= sroll %></strong></td>
                             <td>
                                 <div style="display:flex; align-items:center;">
-                                    <div class="student-avatar"><%= initials %></div>
+                                    <% if (hasFacePhoto) { %>
+                                        <img src="<%= facePhotoRaw %>" alt="<%= sname %>" style="width:38px; height:38px; border-radius:50%; object-fit:cover; margin-right:0.75rem; border:2px solid #93c5fd; flex-shrink:0;">
+                                    <% } else { %>
+                                        <div class="student-avatar"><%= initials %></div>
+                                    <% } %>
                                     <div>
                                         <div style="font-weight:700; color:var(--text-main); font-size:0.95rem;"><%= sname %></div>
+                                        <div style="font-size:0.7rem; font-weight:700; color:<%= hasFacePhoto ? "#059669" : "#94a3b8" %>;">
+                                            <i class="fa-solid <%= hasFacePhoto ? "fa-camera-retro" : "fa-camera" %>"></i>
+                                            <%= hasFacePhoto ? "Face Photo Enrolled" : "No Face Photo" %>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -668,6 +704,33 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Reference Face Photo Enrollment (For Smart Photo Capture Attendance) -->
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:0.85rem; margin-top:0.75rem;">
+                        <div style="font-size:0.78rem; font-weight:800; color:#065f46; text-transform:uppercase; margin-bottom:0.5rem;">
+                            <i class="fa-solid fa-camera-retro" style="color:#059669;"></i> Student Reference Photo (Optional — for Photo Attendance)
+                        </div>
+                        <input type="hidden" name="face_photo" id="addFacePhoto">
+                        <input type="hidden" name="face_descriptor" id="addFaceDesc">
+                        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                            <img id="addFacePreview" src="" alt="" style="display:none; width:56px; height:56px; border-radius:10px; object-fit:cover; border:2px solid #10b981;">
+                            <button type="button" class="btn btn-outline btn-sm" style="background:#ffffff; color:#047857; border-color:#6ee7b7;" onclick="openFaceCam('add')">
+                                <i class="fa-solid fa-camera"></i> Capture Webcam Photo
+                            </button>
+                            <label class="btn btn-outline btn-sm" style="background:#ffffff; cursor:pointer; margin:0;">
+                                <i class="fa-solid fa-upload"></i> Upload Image
+                                <input type="file" accept="image/*" style="display:none;" onchange="handleFaceFile(this, 'add')">
+                            </label>
+                            <span id="addFaceStatus" style="font-size:0.76rem; color:#475569; font-weight:600;">No photo selected</span>
+                        </div>
+                        <div id="addCamBox" style="display:none; margin-top:0.65rem; text-align:center;">
+                            <video id="addVideo" autoplay playsinline style="width:220px; height:165px; border-radius:8px; background:#000; object-fit:cover;"></video>
+                            <div style="margin-top:0.4rem;">
+                                <button type="button" class="btn btn-success btn-sm" onclick="snapFaceCam('add')"><i class="fa-solid fa-circle-dot"></i> Snap Photo</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="stopFaceCam('add')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
@@ -797,6 +860,33 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Update Student Reference Face Photo -->
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:0.85rem; margin-top:0.75rem;">
+                        <div style="font-size:0.78rem; font-weight:800; color:#065f46; text-transform:uppercase; margin-bottom:0.5rem;">
+                            <i class="fa-solid fa-camera-retro" style="color:#059669;"></i> Student Reference Photo (For Photo Attendance)
+                        </div>
+                        <input type="hidden" name="face_photo" id="editFacePhoto">
+                        <input type="hidden" name="face_descriptor" id="editFaceDesc">
+                        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                            <img id="editFacePreview" src="" alt="" style="display:none; width:56px; height:56px; border-radius:10px; object-fit:cover; border:2px solid #10b981;">
+                            <button type="button" class="btn btn-outline btn-sm" style="background:#ffffff; color:#047857; border-color:#6ee7b7;" onclick="openFaceCam('edit')">
+                                <i class="fa-solid fa-camera"></i> Capture / Update Webcam Photo
+                            </button>
+                            <label class="btn btn-outline btn-sm" style="background:#ffffff; cursor:pointer; margin:0;">
+                                <i class="fa-solid fa-upload"></i> Upload Image
+                                <input type="file" accept="image/*" style="display:none;" onchange="handleFaceFile(this, 'edit')">
+                            </label>
+                            <span id="editFaceStatus" style="font-size:0.76rem; color:#475569; font-weight:600;">Keep existing photo</span>
+                        </div>
+                        <div id="editCamBox" style="display:none; margin-top:0.65rem; text-align:center;">
+                            <video id="editVideo" autoplay playsinline style="width:220px; height:165px; border-radius:8px; background:#000; object-fit:cover;"></video>
+                            <div style="margin-top:0.4rem;">
+                                <button type="button" class="btn btn-success btn-sm" onclick="snapFaceCam('edit')"><i class="fa-solid fa-circle-dot"></i> Snap Photo</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="stopFaceCam('edit')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
@@ -847,6 +937,11 @@
             document.getElementById('editParentEmail').value = pMail || '';
             document.getElementById('editParentPhone').value = pPhone || '';
             document.getElementById('editLang').value = pLang || 'English';
+            document.getElementById('editFacePhoto').value = '';
+            document.getElementById('editFaceDesc').value = '';
+            document.getElementById('editFacePreview').style.display = 'none';
+            document.getElementById('editFaceStatus').innerText = 'Keep existing photo';
+            stopFaceCam('edit');
             document.getElementById('editModal').classList.add('active');
         }
         function confirmDelete(id, name) {
@@ -855,7 +950,92 @@
             document.getElementById('deleteModal').classList.add('active');
         }
         function closeModal(modalId) {
+            stopFaceCam('add');
+            stopFaceCam('edit');
             document.getElementById(modalId).classList.remove('active');
+        }
+
+        const faceStreams = {};
+        function computeFaceDescriptorFromCanvas(canvas) {
+            // Downsample centered crop to 8x8 grayscale luminance vector normalized zero-mean unit-variance
+            const gCanvas = document.createElement('canvas');
+            gCanvas.width = 8; gCanvas.height = 8;
+            const gCtx = gCanvas.getContext('2d');
+            const cw = canvas.width, ch = canvas.height;
+            const cropSize = Math.min(cw, ch) * 0.7;
+            gCtx.drawImage(canvas, (cw - cropSize) / 2, (ch - cropSize) / 2, cropSize, cropSize, 0, 0, 8, 8);
+            const data = gCtx.getImageData(0, 0, 8, 8).data;
+            const vals = [];
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                vals.push(lum);
+                sum += lum;
+            }
+            const mean = sum / vals.length;
+            let normSq = 0;
+            const centered = vals.map(v => { const d = v - mean; normSq += d * d; return d; });
+            const norm = Math.sqrt(normSq) || 1;
+            return JSON.stringify(centered.map(d => Math.round((d / norm) * 1000) / 1000));
+        }
+
+        async function openFaceCam(prefix) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                faceStreams[prefix] = stream;
+                const video = document.getElementById(prefix + 'Video');
+                video.srcObject = stream;
+                document.getElementById(prefix + 'CamBox').style.display = 'block';
+            } catch (err) {
+                alert('Camera access unavailable (' + err.message + '). You can use "Upload Image" instead.');
+            }
+        }
+
+        function stopFaceCam(prefix) {
+            if (faceStreams[prefix]) {
+                faceStreams[prefix].getTracks().forEach(t => t.stop());
+                delete faceStreams[prefix];
+            }
+            const box = document.getElementById(prefix + 'CamBox');
+            if (box) box.style.display = 'none';
+        }
+
+        function snapFaceCam(prefix) {
+            const video = document.getElementById(prefix + 'Video');
+            const canvas = document.createElement('canvas');
+            canvas.width = 160; canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+            const vw = video.videoWidth || 160, vh = video.videoHeight || 160;
+            const side = Math.min(vw, vh);
+            ctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 160, 160);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            document.getElementById(prefix + 'FacePhoto').value = dataUrl;
+            document.getElementById(prefix + 'FaceDesc').value = computeFaceDescriptorFromCanvas(canvas);
+            const prev = document.getElementById(prefix + 'FacePreview');
+            prev.src = dataUrl; prev.style.display = 'inline-block';
+            document.getElementById(prefix + 'FaceStatus').innerText = 'Photo & Face Signature Ready ✓';
+            stopFaceCam(prefix);
+        }
+
+        function handleFaceFile(input, prefix) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 160; canvas.height = 160;
+                const ctx = canvas.getContext('2d');
+                const side = Math.min(img.width, img.height);
+                ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                document.getElementById(prefix + 'FacePhoto').value = dataUrl;
+                document.getElementById(prefix + 'FaceDesc').value = computeFaceDescriptorFromCanvas(canvas);
+                const prev = document.getElementById(prefix + 'FacePreview');
+                prev.src = dataUrl; prev.style.display = 'inline-block';
+                document.getElementById(prefix + 'FaceStatus').innerText = 'Photo & Face Signature Ready ✓';
+                URL.revokeObjectURL(img.src);
+            };
+            img.src = URL.createObjectURL(file);
         }
 
         function filterStudentTable() {

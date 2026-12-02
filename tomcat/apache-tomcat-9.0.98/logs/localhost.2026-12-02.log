@@ -1,0 +1,1672 @@
+02-Dec-2026 09:59:56.678 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 09:59:56.679 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 09:59:56.682 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@4cc7d00d')
+02-Dec-2026 15:22:52.929 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 15:22:52.929 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 15:22:52.934 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@4cc7d00d')
+02-Dec-2026 16:57:14.562 SEVERE [http-nio-8085-exec-6] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:00:58.039 SEVERE [http-nio-8085-exec-2] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:00:58.198 SEVERE [http-nio-8085-exec-1] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:01:29.315 SEVERE [http-nio-8085-exec-8] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:01:39.057 SEVERE [http-nio-8085-exec-2] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [28] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+25: 
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+
+
+An error occurred at line: [29] in the jsp file: [/mail_helper.jsp]
+The type PasswordAuthentication is ambiguous
+26:                 Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+27:                     @Override
+28:                     protected PasswordAuthentication getPasswordAuthentication() {
+29:                         return new PasswordAuthentication(user.trim(), cleanPass);
+30:                     }
+31:                 });
+32: 
+
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:05:54.427 SEVERE [http-nio-8085-exec-2] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:07:47.510 SEVERE [http-nio-8085-exec-10] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [jsp] in context with path [] threw exception [Unable to compile class for JSP: 
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:] with root cause
+	org.apache.jasper.JasperException: Unable to compile class for JSP: 
+
+An error occurred at line: [1,049] in the jsp file: [/take_attendance.jsp]
+rosterJsList cannot be resolved to a variable
+1046: 
+1047:         // Roster dataset for 1-by-1 & auto face matching in Photo Capture mode
+1048:         const classRoster = [
+1049:             <% for (Map<String, String> rM : rosterJsList) { %>
+1050:                 {
+1051:                     id: <%= rM.get("id") %>,
+1052:                     roll: <%= rM.get("roll") %>,
+
+
+Stacktrace:
+		at org.apache.jasper.compiler.DefaultErrorHandler.javacError(DefaultErrorHandler.java:72)
+		at org.apache.jasper.compiler.ErrorDispatcher.javacError(ErrorDispatcher.java:192)
+		at org.apache.jasper.compiler.JDTCompiler.generateClass(JDTCompiler.java:542)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:371)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:343)
+		at org.apache.jasper.compiler.Compiler.compile(Compiler.java:329)
+		at org.apache.jasper.JspCompilationContext.compile(JspCompilationContext.java:603)
+		at org.apache.jasper.servlet.JspServletWrapper.service(JspServletWrapper.java:399)
+		at org.apache.jasper.servlet.JspServlet.serviceJspFile(JspServlet.java:376)
+		at org.apache.jasper.servlet.JspServlet.service(JspServlet.java:324)
+		at javax.servlet.http.HttpServlet.service(HttpServlet.java:623)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:199)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+		at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:168)
+		at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:144)
+		at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:168)
+		at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+		at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+		at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:130)
+		at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+		at org.apache.catalina.valves.AbstractAccessLogValve.invoke(AbstractAccessLogValve.java:660)
+		at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+		at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:346)
+		at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:396)
+		at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+		at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:937)
+		at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1791)
+		at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1190)
+		at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1583)
+02-Dec-2026 17:40:48.517 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 17:40:48.517 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 17:40:48.520 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@7944b8b4')
+02-Dec-2026 17:47:52.086 SEVERE [http-nio-8085-exec-9] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [com.smartattend.servlet.FaceRegistrationServlet] in context with path [] threw exception [Servlet execution threw an exception] with root cause
+	java.lang.StackOverflowError
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5050)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+		at java.base/java.util.regex.Pattern$Branch.match(Pattern.java:4914)
+		at java.base/java.util.regex.Pattern$GroupHead.match(Pattern.java:4969)
+		at java.base/java.util.regex.Pattern$Loop.match(Pattern.java:5078)
+		at java.base/java.util.regex.Pattern$GroupTail.match(Pattern.java:5000)
+		at java.base/java.util.regex.Pattern$BranchConn.match(Pattern.java:4878)
+		at java.base/java.util.regex.Pattern$CharProperty.match(Pattern.java:4110)
+02-Dec-2026 17:48:44.470 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 17:48:44.471 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 17:48:44.473 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@3513c84c')
+02-Dec-2026 18:52:17.086 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 18:52:17.086 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 18:52:17.089 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@4978777f')
+02-Dec-2026 20:58:25.698 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 20:58:25.698 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 20:58:25.706 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@7066363')
+02-Dec-2026 21:12:27.023 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: contextInitialized()
+02-Dec-2026 21:12:27.023 INFO [main] org.apache.catalina.core.ApplicationContext.log SessionListener: contextInitialized()
+02-Dec-2026 21:12:27.034 INFO [main] org.apache.catalina.core.ApplicationContext.log ContextListener: attributeAdded('StockTicker', 'async.Stockticker@3513c84c')

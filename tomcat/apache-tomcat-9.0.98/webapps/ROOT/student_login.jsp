@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.sql.*, java.util.List, java.util.ArrayList" %>
+<%@ page import="java.sql.*, java.util.*" %>
 <%@ include file="db.jsp" %>
 <%
 String message = "";
@@ -18,15 +18,21 @@ try {
         }
         rsSet.close();
 
-        ResultSet rsD = st.executeQuery("SELECT DISTINCT department FROM students ORDER BY department");
-        while (rsD.next()) deptList.add(rsD.getString("department"));
-        rsD.close();
-        if (deptList.isEmpty()) {
-            ResultSet rsD2 = st.executeQuery("SELECT dept_name FROM departments ORDER BY dept_name");
-            while (rsD2.next()) deptList.add(rsD2.getString("dept_name"));
-            rsD2.close();
+        ResultSet rsD2 = st.executeQuery("SELECT dept_name FROM departments ORDER BY dept_name");
+        while (rsD2.next()) {
+            String dn = rsD2.getString("dept_name");
+            if (dn != null && !dn.trim().isEmpty() && !deptList.contains(dn)) deptList.add(dn);
         }
+        rsD2.close();
+
+        ResultSet rsD = st.executeQuery("SELECT DISTINCT department FROM students ORDER BY department");
+        while (rsD.next()) {
+            String dn = rsD.getString("department");
+            if (dn != null && !dn.trim().isEmpty() && !deptList.contains(dn)) deptList.add(dn);
+        }
+        rsD.close();
         if (deptList.isEmpty()) deptList.add("Master of Computer Applications");
+        Collections.sort(deptList, String.CASE_INSENSITIVE_ORDER);
 
         ResultSet rsDiv = st.executeQuery("SELECT DISTINCT division FROM students ORDER BY division");
         while (rsDiv.next()) divList.add(rsDiv.getString("division"));

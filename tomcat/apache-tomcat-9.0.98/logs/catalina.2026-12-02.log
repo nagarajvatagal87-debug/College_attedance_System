@@ -1,0 +1,344 @@
+02-Dec-2026 09:59:53.816 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 09:59:53.821 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 09:59:53.821 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 09:59:53.822 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 09:59:53.822 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 09:59:53.822 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 09:59:53.822 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 09:59:53.822 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 09:59:53.823 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 09:59:53.823 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 09:59:53.823 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 09:59:53.840 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 09:59:53.841 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 09:59:53.842 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 09:59:53.842 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 09:59:53.842 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 09:59:53.842 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 09:59:53.842 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 09:59:53.847 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 09:59:53.847 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 09:59:53.848 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 09:59:53.858 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 09:59:54.281 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 09:59:54.312 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [709] milliseconds
+02-Dec-2026 09:59:54.384 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 09:59:54.384 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 09:59:54.410 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 09:59:55.281 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 09:59:55.358 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [947] ms
+02-Dec-2026 09:59:55.358 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 09:59:56.575 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 09:59:56.698 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [1,340] ms
+02-Dec-2026 09:59:56.699 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 09:59:57.458 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 09:59:57.483 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [783] ms
+02-Dec-2026 09:59:57.484 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 09:59:58.188 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 09:59:58.195 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [711] ms
+02-Dec-2026 09:59:58.195 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 09:59:58.879 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 09:59:58.898 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [703] ms
+02-Dec-2026 09:59:58.906 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 09:59:58.956 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [4642] milliseconds
+02-Dec-2026 15:22:50.247 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 15:22:50.255 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 15:22:50.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 15:22:50.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 15:22:50.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 15:22:50.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 15:22:50.276 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 15:22:50.277 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 15:22:50.288 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 15:22:50.288 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 15:22:50.289 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 15:22:50.310 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 15:22:50.765 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 15:22:50.803 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [817] milliseconds
+02-Dec-2026 15:22:50.868 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 15:22:50.869 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 15:22:50.881 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 15:22:51.756 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 15:22:51.825 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [943] ms
+02-Dec-2026 15:22:51.826 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 15:22:52.806 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 15:22:52.948 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [1,122] ms
+02-Dec-2026 15:22:52.949 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 15:22:53.462 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 15:22:53.493 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [544] ms
+02-Dec-2026 15:22:53.493 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 15:22:53.871 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 15:22:53.877 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [384] ms
+02-Dec-2026 15:22:53.878 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 15:22:54.488 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 15:22:54.507 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [628] ms
+02-Dec-2026 15:22:54.512 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 15:22:54.555 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [3750] milliseconds
+02-Dec-2026 17:40:45.875 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 17:40:45.881 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 17:40:45.882 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 17:40:45.882 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 17:40:45.882 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 17:40:45.882 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 17:40:45.883 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 17:40:45.883 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 17:40:45.883 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 17:40:45.883 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:40:45.883 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:40:45.903 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 17:40:45.903 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 17:40:45.904 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 17:40:45.905 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:40:45.905 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:40:45.905 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 17:40:45.910 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 17:40:45.910 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 17:40:45.910 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 17:40:45.920 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 17:40:46.399 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 17:40:46.437 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [816] milliseconds
+02-Dec-2026 17:40:46.515 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 17:40:46.515 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 17:40:46.530 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 17:40:47.388 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:40:47.460 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [928] ms
+02-Dec-2026 17:40:47.461 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 17:40:48.442 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:40:48.534 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [1,074] ms
+02-Dec-2026 17:40:48.534 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 17:40:48.996 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:40:49.020 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [485] ms
+02-Dec-2026 17:40:49.021 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 17:40:49.559 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:40:49.569 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [548] ms
+02-Dec-2026 17:40:49.570 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 17:40:50.173 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:40:50.186 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [616] ms
+02-Dec-2026 17:40:50.189 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 17:40:50.219 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [3780] milliseconds
+02-Dec-2026 17:48:42.239 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 17:48:42.242 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 17:48:42.242 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 17:48:42.242 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 17:48:42.242 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:48:42.243 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:48:42.256 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 17:48:42.257 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 17:48:42.258 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 17:48:42.258 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 17:48:42.258 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:48:42.258 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 17:48:42.258 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 17:48:42.262 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 17:48:42.263 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 17:48:42.263 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 17:48:42.274 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 17:48:42.619 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 17:48:42.647 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [587] milliseconds
+02-Dec-2026 17:48:42.731 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 17:48:42.731 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 17:48:42.752 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 17:48:43.579 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:48:43.636 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [884] ms
+02-Dec-2026 17:48:43.637 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 17:48:44.392 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:48:44.485 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [848] ms
+02-Dec-2026 17:48:44.486 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 17:48:44.879 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:48:44.896 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [410] ms
+02-Dec-2026 17:48:44.897 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 17:48:45.271 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:48:45.276 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [379] ms
+02-Dec-2026 17:48:45.277 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 17:48:45.761 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 17:48:45.773 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [496] ms
+02-Dec-2026 17:48:45.778 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 17:48:45.809 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [3161] milliseconds
+02-Dec-2026 18:52:14.310 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 18:52:14.316 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 18:52:14.317 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 18:52:14.317 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 18:52:14.317 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 18:52:14.317 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 18:52:14.333 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 18:52:14.334 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 18:52:14.335 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 18:52:14.340 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 18:52:14.340 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 18:52:14.340 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 18:52:14.350 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 18:52:14.795 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 18:52:14.827 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [740] milliseconds
+02-Dec-2026 18:52:14.908 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 18:52:14.909 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 18:52:14.922 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 18:52:15.834 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 18:52:15.914 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [991] ms
+02-Dec-2026 18:52:15.915 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 18:52:16.994 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 18:52:17.103 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [1,188] ms
+02-Dec-2026 18:52:17.103 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 18:52:17.715 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 18:52:17.747 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [643] ms
+02-Dec-2026 18:52:17.747 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 18:52:18.175 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 18:52:18.183 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [436] ms
+02-Dec-2026 18:52:18.184 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 18:52:18.755 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 18:52:18.786 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [602] ms
+02-Dec-2026 18:52:18.795 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 18:52:18.840 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [4009] milliseconds
+02-Dec-2026 20:38:33.756 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 20:38:33.764 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 20:38:33.765 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 20:38:33.765 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 20:38:33.765 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 20:38:33.765 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 20:38:33.765 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 20:38:33.766 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 20:38:33.766 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 20:38:33.766 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 20:38:33.766 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 20:38:33.787 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 20:38:33.787 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 20:38:33.787 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 20:38:33.787 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 20:38:33.787 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 20:38:33.788 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 20:38:33.793 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 20:38:33.794 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 20:38:33.794 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 20:38:33.803 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 20:38:34.248 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 20:38:34.281 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [792] milliseconds
+02-Dec-2026 20:38:34.328 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 20:38:34.329 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 20:38:34.336 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 20:58:21.002 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 20:58:21.417 WARNING [main] org.apache.catalina.util.SessionIdGeneratorBase.createSecureRandom Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [296] milliseconds.
+02-Dec-2026 20:58:21.531 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [1,187,195] ms
+02-Dec-2026 20:58:21.532 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 20:58:25.526 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 20:58:25.743 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [4,210] ms
+02-Dec-2026 20:58:25.744 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 20:58:27.438 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 20:58:27.530 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [1,785] ms
+02-Dec-2026 20:58:27.531 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 20:58:28.660 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 20:58:28.672 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [1,141] ms
+02-Dec-2026 20:58:28.673 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 20:58:29.676 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 20:58:29.692 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [1,019] ms
+02-Dec-2026 20:58:29.700 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 20:58:29.747 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [1195465] milliseconds
+02-Dec-2026 21:12:24.388 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.98
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Dec 5 2024 19:50:29 UTC
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.98.0
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.12.1+1-LTS
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 21:12:24.392 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 21:12:24.403 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+02-Dec-2026 21:12:24.403 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+02-Dec-2026 21:12:24.403 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\conf\logging.properties
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98
+02-Dec-2026 21:12:24.404 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\temp
+02-Dec-2026 21:12:24.409 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [1.3.1] using APR version [1.7.4].
+02-Dec-2026 21:12:24.409 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR capabilities: IPv6 [true], sendfile [true], accept filters [false], random [true], UDS [true].
+02-Dec-2026 21:12:24.410 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent APR/OpenSSL configuration: useAprConnector [false], useOpenSSL [true]
+02-Dec-2026 21:12:24.417 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+02-Dec-2026 21:12:24.859 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 21:12:24.897 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [691] milliseconds
+02-Dec-2026 21:12:24.992 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+02-Dec-2026 21:12:24.993 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.98]
+02-Dec-2026 21:12:25.007 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs]
+02-Dec-2026 21:12:25.966 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 21:12:26.032 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\docs] has finished in [1,024] ms
+02-Dec-2026 21:12:26.033 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples]
+02-Dec-2026 21:12:26.895 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 21:12:27.081 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\examples] has finished in [1,048] ms
+02-Dec-2026 21:12:27.082 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager]
+02-Dec-2026 21:12:28.892 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 21:12:28.953 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\host-manager] has finished in [1,870] ms
+02-Dec-2026 21:12:28.955 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager]
+02-Dec-2026 21:12:30.596 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 21:12:30.614 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\manager] has finished in [1,659] ms
+02-Dec-2026 21:12:30.616 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT]
+02-Dec-2026 21:12:32.862 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+02-Dec-2026 21:12:32.893 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\nagar\OneDrive\Desktop\attendance-system-main\tomcat\apache-tomcat-9.0.98\webapps\ROOT] has finished in [2,277] ms
+02-Dec-2026 21:12:32.905 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8085"]
+02-Dec-2026 21:12:33.005 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [8106] milliseconds

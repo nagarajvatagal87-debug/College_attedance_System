@@ -3,6 +3,7 @@
 <%@ page import="java.util.List, java.util.ArrayList, java.util.Map, java.util.HashMap" %>
 <%@ include file="db.jsp" %>
 <%@ include file="mail_helper.jsp" %>
+<%@ include file="sms_helper.jsp" %>
 <%
     if (session == null || session.getAttribute("username") == null) {
         response.sendRedirect("login.jsp");
@@ -43,6 +44,7 @@
     String smtpUser = "";
     String smtpPass = "";
     String senderName = "SmartAttend College ERP";
+    String smsProv = "none", smsKey = "", smsSender = "SMRTAT";
 
     try {
         Statement stS = con.createStatement();
@@ -59,6 +61,9 @@
             if ("mail_sender_email".equals(k)) smtpUser = v;
             if ("mail_sender_password".equals(k)) smtpPass = v;
             if ("mail_sender_name".equals(k)) senderName = v;
+            if ("sms_provider".equals(k)) smsProv = v.trim();
+            if ("sms_api_key".equals(k)) smsKey = v.trim();
+            if ("sms_sender_id".equals(k)) smsSender = v.trim();
         }
         rsS.close();
         stS.close();
@@ -119,7 +124,7 @@
     if (request.getParameter("save_faculty") != null) {
         request.setCharacterEncoding("UTF-8");
         try {
-            String facSql = "SELECT id, username, full_name, department, email FROM users WHERE role='teacher' "
+            String facSql = "SELECT id, username, full_name, department, email, phone FROM users WHERE role='teacher' "
                           + (!"ALL".equalsIgnoreCase(selectedDept) ? "AND department=? " : "")
                           + "ORDER BY full_name";
             PreparedStatement psFac = con.prepareStatement(facSql);
@@ -134,8 +139,8 @@
             PreparedStatement upd = con.prepareStatement(
                 "UPDATE faculty_attendance SET status=?, remarks=?, marked_by=? WHERE id=?");
             PreparedStatement psNotif = con.prepareStatement(
-                "INSERT INTO faculty_notifications (faculty_id, faculty_name, faculty_email, department, date, status_marked, remarks, email_subject, message_body, status) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                "INSERT INTO faculty_notifications (faculty_id, faculty_name, faculty_email, faculty_phone, department, date, status_marked, remarks, email_subject, message_body, status, sms_status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
 
             int countMarked = 0;
             while (rsFac.next()) {
@@ -144,6 +149,7 @@
                 String facName = rsFac.getString("full_name") != null ? rsFac.getString("full_name") : facUser;
                 String dept = rsFac.getString("department") != null ? rsFac.getString("department") : "General";
                 String facEmail = rsFac.getString("email") != null ? rsFac.getString("email").trim() : "";
+                String facPhone = rsFac.getString("phone") != null ? rsFac.getString("phone").trim() : "";
 
                 String status = request.getParameter("status_" + facId);
                 if (status == null || (!status.equals("P") && !status.equals("A") && !status.equals("L") && !status.equals("OD"))) {
@@ -195,16 +201,23 @@
                         initStatus = "No Faculty Email Registered";
                     }
 
+                    boolean canFacEmail = facEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty();
+                    boolean canFacSms = !facPhone.isEmpty() && !"none".equalsIgnoreCase(smsProv) && !smsKey.isEmpty();
+                    String initSmsStatus = canFacSms ? ("Sending SMS via " + smsProv.toUpperCase() + "...") : (facPhone.isEmpty() ? "No Phone Registered" : "SMS Gateway Not Configured");
+                    String facSmsText = institutionName + ": Prof. " + facName + ", you were marked ABSENT in Faculty Register on " + selectedDate + ".";
+
                     psNotif.setInt(1, facId);
                     psNotif.setString(2, facName);
                     psNotif.setString(3, facEmail.isEmpty() ? "Not Registered" : facEmail);
-                    psNotif.setString(4, dept);
-                    psNotif.setString(5, selectedDate);
-                    psNotif.setString(6, status);
-                    psNotif.setString(7, remarks);
-                    psNotif.setString(8, mailSub);
-                    psNotif.setString(9, mailBody);
-                    psNotif.setString(10, initStatus);
+                    psNotif.setString(4, facPhone.isEmpty() ? "Not Registered" : facPhone);
+                    psNotif.setString(5, dept);
+                    psNotif.setString(6, selectedDate);
+                    psNotif.setString(7, status);
+                    psNotif.setString(8, remarks);
+                    psNotif.setString(9, mailSub);
+                    psNotif.setString(10, mailBody);
+                    psNotif.setString(11, initStatus);
+                    psNotif.setString(12, initSmsStatus);
                     psNotif.executeUpdate();
 
                     ResultSet rsKey = psNotif.getGeneratedKeys();
@@ -218,20 +231,35 @@
                     alertMap.put("status", initStatus);
                     dispatchedFacultyAlerts.add(alertMap);
 
-                    if (facEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty() && notifId > 0) {
+                    if ((canFacEmail || canFacSms) && notifId > 0) {
+                        final boolean fDoEm = canFacEmail, fDoSm = canFacSms;
                         final String fHost = smtpHost, fPort = smtpPort, fUser = smtpUser, fPass = smtpPass, fFrom = senderName;
                         final String fTo = facEmail, fSub = mailSub, fBody = mailBody;
+                        final String fSmsP = smsProv, fSmsK = smsKey, fSmsS = smsSender, fPh = facPhone, fSmTxt = facSmsText;
+                        final String fInitEm = initStatus, fInitSm = initSmsStatus;
                         final int fNid = notifId;
                         Thread mt = new Thread(new Runnable() {
                             public void run() {
-                                String finalStatus = "Failed: Unknown error";
-                                try {
-                                    String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
-                                    finalStatus = "SUCCESS".equals(res) ? ("Delivered to " + fTo) : ("Failed: " + res);
-                                } catch (Throwable t) {
-                                    finalStatus = "Failed: " + t.getMessage();
+                                String finalStatus = fInitEm;
+                                String finalSmsSt = fInitSm;
+                                if (fDoEm) {
+                                    try {
+                                        String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
+                                        finalStatus = "SUCCESS".equals(res) ? ("Delivered to " + fTo) : ("Failed: " + res);
+                                    } catch (Throwable t) {
+                                        finalStatus = "Failed: " + t.getMessage();
+                                    }
+                                    if (finalStatus.length() > 250) finalStatus = finalStatus.substring(0, 247) + "...";
                                 }
-                                if (finalStatus.length() > 250) finalStatus = finalStatus.substring(0, 247) + "...";
+                                if (fDoSm) {
+                                    try {
+                                        String rs = SmsService.sendSms(fSmsP, fSmsK, fSmsS, fPh, fSmTxt);
+                                        finalSmsSt = "SUCCESS".equals(rs) ? ("SMS Delivered to " + fPh) : ("SMS Failed: " + rs);
+                                    } catch (Throwable t) {
+                                        finalSmsSt = "SMS Failed: " + t.getMessage();
+                                    }
+                                    if (finalSmsSt.length() > 250) finalSmsSt = finalSmsSt.substring(0, 247) + "...";
+                                }
                                 alertMap.put("status", finalStatus);
                                 try {
                                     String dbURL = System.getenv("DB_URL");
@@ -242,9 +270,10 @@
                                     if (dbP == null) dbP = "abcd";
                                     Class.forName("com.mysql.cj.jdbc.Driver");
                                     try (Connection cA = DriverManager.getConnection(dbURL, dbU, dbP);
-                                         PreparedStatement psU = cA.prepareStatement("UPDATE faculty_notifications SET status=? WHERE id=?")) {
+                                         PreparedStatement psU = cA.prepareStatement("UPDATE faculty_notifications SET status=?, sms_status=? WHERE id=?")) {
                                         psU.setString(1, finalStatus);
-                                        psU.setInt(2, fNid);
+                                        psU.setString(2, finalSmsSt);
+                                        psU.setInt(3, fNid);
                                         psU.executeUpdate();
                                     }
                                 } catch (Exception ex) {}

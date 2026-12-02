@@ -3,6 +3,7 @@
 <%@ page import="java.util.List, java.util.ArrayList, java.util.Map, java.util.HashMap" %>
 <%@ include file="db.jsp" %>
 <%@ include file="mail_helper.jsp" %>
+<%@ include file="sms_helper.jsp" %>
 <%
     if (session == null || session.getAttribute("username") == null) {
         response.sendRedirect("login.jsp");
@@ -27,6 +28,7 @@
     String message = "";
     boolean isSaved = false;
     List<Map<String, String>> dispatchedAlerts = new ArrayList<>();
+    List<Map<String, String>> rosterJsList = new ArrayList<>();
     List<Thread> mailThreads = new ArrayList<>();
 
     // Load institution & subject ownership settings
@@ -74,12 +76,15 @@
     if (request.getParameter("save") != null && isAuthorized) {
         request.setCharacterEncoding("UTF-8");
         try {
-            // Load SMTP settings from college_settings
+            // Load SMTP & Phone/SMS gateway settings from college_settings
             String smtpHost = "smtp.gmail.com";
             String smtpPort = "587";
             String smtpUser = "";
             String smtpPass = "";
             String senderName = institutionName + " - " + subjectDept;
+            String smsProvider = "none";
+            String smsApiKey = "";
+            String smsSenderId = "SMRTAT";
 
             try {
                 Statement stSettings = con.createStatement();
@@ -87,18 +92,28 @@
                 while (rsS.next()) {
                     String k = rsS.getString("setting_key");
                     String v = rsS.getString("setting_value");
-                    if ("mail_smtp_host".equals(k)) smtpHost = v;
-                    if ("mail_smtp_port".equals(k)) smtpPort = v;
-                    if ("mail_sender_email".equals(k)) smtpUser = v;
-                    if ("mail_sender_password".equals(k)) smtpPass = v;
-                    if ("mail_sender_name".equals(k)) senderName = v;
+                    if ("mail_smtp_host".equals(k) && v != null) smtpHost = v;
+                    if ("mail_smtp_port".equals(k) && v != null) smtpPort = v;
+                    if ("mail_sender_email".equals(k) && v != null) smtpUser = v;
+                    if ("mail_sender_password".equals(k) && v != null) smtpPass = v;
+                    if ("mail_sender_name".equals(k) && v != null) senderName = v;
+                    if ("sms_provider".equals(k) && v != null) smsProvider = v.trim();
+                    if ("sms_api_key".equals(k) && v != null) smsApiKey = v.trim();
+                    if ("sms_sender_id".equals(k) && v != null) smsSenderId = v.trim();
                 }
                 rsS.close();
                 stSettings.close();
             } catch (Exception e) {}
 
+            String captureMode = request.getParameter("capture_mode");
+            if (captureMode == null || !"Photo Capture".equalsIgnoreCase(captureMode.trim())) {
+                captureMode = "Manual";
+            } else {
+                captureMode = "Photo Capture";
+            }
+
             PreparedStatement psStudents = con.prepareStatement(
-                "SELECT id, roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language " +
+                "SELECT id, roll_no, name, division, parent_name, parent_email, parent_phone, preferred_language, face_photo " +
                 "FROM students WHERE division=? AND department=? ORDER BY roll_no");
             psStudents.setString(1, division);
             psStudents.setString(2, subjectDept);
@@ -108,11 +123,11 @@
             PreparedStatement check = con.prepareStatement(
                 "SELECT id FROM attendance WHERE date=? AND subject=? AND student_id=?");
 
-            // Prepare insert notification statement
+            // Prepare insert notification statement with independent Email + Phone/SMS tracking
             PreparedStatement psNotif = con.prepareStatement(
                 "INSERT INTO parent_notifications " +
-                "(student_id, student_name, roll_no, division, department, parent_name, parent_email, parent_phone, language, subject, date, email_subject, message_body, channel, status) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Email & SMS', ?)",
+                "(student_id, student_name, roll_no, division, department, parent_name, parent_email, parent_phone, language, subject, date, email_subject, message_body, channel, status, email_status, sms_status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Email & SMS', ?, ?, ?)",
                 Statement.RETURN_GENERATED_KEYS);
 
             while (rsStudents.next()) {
@@ -124,6 +139,7 @@
                 String pEmailRaw = rsStudents.getString("parent_email");
                 String pPhoneRaw = rsStudents.getString("parent_phone");
                 String pLang = rsStudents.getString("preferred_language") != null && !rsStudents.getString("preferred_language").isEmpty() ? rsStudents.getString("preferred_language") : "English";
+                String existingFace = rsStudents.getString("face_photo");
 
                 String pName = (pNameRaw != null && !pNameRaw.trim().isEmpty()) ? pNameRaw.trim() : "";
                 String pEmail = (pEmailRaw != null && !pEmailRaw.trim().isEmpty()) ? pEmailRaw.trim() : "";
@@ -134,6 +150,22 @@
                     status = "P"; // fallback default
                 }
 
+                String capPhoto = request.getParameter("captured_photo_" + id);
+                if (capPhoto != null && capPhoto.trim().isEmpty()) capPhoto = null;
+                String rowCaptureMode = (capPhoto != null || "Photo Capture".equals(captureMode)) ? captureMode : "Manual";
+
+                // Auto-enroll reference face photo/descriptor if student had none enrolled yet
+                String enrollFace = request.getParameter("enroll_face_" + id);
+                String enrollDesc = request.getParameter("enroll_desc_" + id);
+                if ((existingFace == null || existingFace.trim().isEmpty()) && enrollFace != null && !enrollFace.trim().isEmpty() && enrollDesc != null && !enrollDesc.trim().isEmpty()) {
+                    try (PreparedStatement psEnr = con.prepareStatement("UPDATE students SET face_photo=?, face_descriptor=? WHERE id=?")) {
+                        psEnr.setString(1, enrollFace.trim());
+                        psEnr.setString(2, enrollDesc.trim());
+                        psEnr.setInt(3, id);
+                        psEnr.executeUpdate();
+                    } catch (Exception exEnr) {}
+                }
+
                 check.setString(1, date);
                 check.setString(2, subject);
                 check.setInt(3, id);
@@ -141,29 +173,36 @@
 
                 if (rsCheck.next()) {
                     PreparedStatement upd = con.prepareStatement(
-                        "UPDATE attendance SET status=?, marked_by=? WHERE id=?");
+                        "UPDATE attendance SET status=?, marked_by=?, capture_mode=?, captured_photo=COALESCE(?, captured_photo) WHERE id=?");
                     upd.setString(1, status);
                     upd.setString(2, username);
-                    upd.setInt(3, rsCheck.getInt("id"));
+                    upd.setString(3, rowCaptureMode);
+                    if (capPhoto != null) upd.setString(4, capPhoto);
+                    else upd.setNull(4, java.sql.Types.LONGVARCHAR);
+                    upd.setInt(5, rsCheck.getInt("id"));
                     upd.executeUpdate();
                     upd.close();
                 } else {
                     PreparedStatement ins = con.prepareStatement(
-                        "INSERT INTO attendance(student_id, date, subject, status, marked_by) VALUES(?,?,?,?,?)");
+                        "INSERT INTO attendance(student_id, date, subject, status, marked_by, capture_mode, captured_photo) VALUES(?,?,?,?,?,?,?)");
                     ins.setInt(1, id);
                     ins.setString(2, date);
                     ins.setString(3, subject);
                     ins.setString(4, status);
                     ins.setString(5, username);
+                    ins.setString(6, rowCaptureMode);
+                    if (capPhoto != null) ins.setString(7, capPhoto);
+                    else ins.setNull(7, java.sql.Types.LONGVARCHAR);
                     ins.executeUpdate();
                     ins.close();
                 }
                 rsCheck.close();
 
-                // If marked ABSENT, automatically generate multi-language alert to parents!
+                // If marked ABSENT, automatically generate multi-language alert to parents (Email + Phone/SMS)!
                 if ("A".equals(status)) {
                     String mailSubject = "";
                     String mailBody = "";
+                    String smsBody = "";
 
                     if ("Kannada".equalsIgnoreCase(pLang)) {
                         mailSubject = "ತುರ್ತು ಹಾಜರಾತಿ ಸೂಚನೆ: " + sName + " " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (" + date + ")";
@@ -172,6 +211,7 @@
                                    "ನಿಮ್ಮ ಮಗ/ಮಗಳು " + sName + " (ರೋಲ್ ನಂ: #" + sRoll + ", ವಿಭಾಗ " + sDiv + ") ದಿನಾಂಕ " + date + " ರಂದು ನಡೆದ " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (ABSENT).\n\n" +
                                    "ವಿಶ್ವವಿದ್ಯಾಲಯದ ನಿಯಮಗಳ ಪ್ರಕಾರ, ಅಂತಿಮ ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷೆ ಬರೆಯಲು ಕನಿಷ್ಠ 75% ಹಾಜರಾತಿ ಕಡ್ಡಾಯವಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಮಗ/ಮಗಳನ್ನು ನಿಯಮಿತವಾಗಿ ತರಗತಿಗಳಿಗೆ ಹಾಜರಾಗಲು ತಿಳಿಸಿ.\n\n" +
                                    "ಗೌರವಗಳೊಂದಿಗೆ,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
+                        smsBody = institutionName + ": " + sName + " (#" + sRoll + ") " + date + " ರಂದು " + subject + " ತರಗತಿಗೆ ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ (ABSENT). 75% ಹಾಜರಾತಿ ಕಡ್ಡಾಯವಾಗಿದೆ.";
                     } else if ("Hindi".equalsIgnoreCase(pLang)) {
                         mailSubject = "महत्वपूर्ण उपस्थिति सूचना: " + sName + " " + subject + " की कक्षा में अनुपस्थित (" + date + ")";
                         mailBody = (!pName.isEmpty() ? "आदरणीय " + pName + " जी,\n\n" : "आदरणीय अभिभावक (" + sName + " के अभिभावक),\n\n") +
@@ -179,6 +219,7 @@
                                    "आपका पाल्य " + sName + " (रोल नं: #" + sRoll + ", वर्ग " + sDiv + ") दिनांक " + date + " को " + subject + " की कक्षा में अनुपस्थित (ABSENT) रहा है।\n\n" +
                                    "विश्वविद्यालय नियमानुसार परीक्षा में बैठने हेतु 75% उपस्थिति अनिवार्य है। कृपया ध्यान दें एवं नियमित उपस्थिति सुनिश्चित करें।\n\n" +
                                    "सादर,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
+                        smsBody = institutionName + ": " + sName + " (#" + sRoll + ") " + date + " को " + subject + " कक्षा में अनुपस्थित (ABSENT) हैं। कृपया ध्यान दें।";
                     } else if ("Telugu".equalsIgnoreCase(pLang)) {
                         mailSubject = "హాజరు నోటీసు: " + sName + " " + subject + " తరగతికి గైర్హాజరు (" + date + ")";
                         mailBody = (!pName.isEmpty() ? "గౌరవనీయులైన " + pName + " గారికి,\n\n" : "గౌరవనీయులైన తల్లిదండ్రులకు (" + sName + "),\n\n") +
@@ -186,6 +227,7 @@
                                    "మీ విద్యార్థి " + sName + " (రోల్ నెం: #" + sRoll + ", విభాగం " + sDiv + ") తేది " + date + " నాడు " + subject + " తరగతికి గైర్హాజరు (ABSENT) అయ్యారు.\n\n" +
                                    "పరీక్షలకు 75% కనీస హాజరు తప్పనిసరి. దయచేసి గమనించగలరు.\n\n" +
                                    "ఇట్లు,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
+                        smsBody = institutionName + ": " + sName + " (#" + sRoll + ") " + date + " న " + subject + " తరగతికి గైర్హాజరు (ABSENT). దయచేసి గమనించండి.";
                     } else { // English Default
                         mailSubject = "Urgent Attendance Notice: " + sName + " marked ABSENT for " + subject + " on " + date;
                         mailBody = (!pName.isEmpty() ? "Dear " + pName + ",\n\n" : "Dear Parent / Guardian of " + sName + ",\n\n") +
@@ -193,16 +235,15 @@
                                    "Your ward " + sName + " (Roll No: #" + sRoll + ", Division " + sDiv + ") was marked ABSENT for the " + subject + " lecture held on " + date + ".\n\n" +
                                    "As per University regulations, a minimum of 75% attendance is mandatory to be eligible for the semester examinations. Please ensure your ward attends upcoming lectures regularly.\n\n" +
                                    "Regards,\n" + adminName + "\n" + adminRole + " (" + subjectDept + ")";
+                        smsBody = institutionName + ": Your ward " + sName + " (Roll #" + sRoll + ", Div " + sDiv + ") is ABSENT for " + subject + " today (" + date + "). - " + subjectDept;
                     }
 
-                    String initialStatus = "Queued";
-                    if (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty()) {
-                        initialStatus = "Sending via Gmail SMTP...";
-                    } else if (smtpPass == null || smtpPass.trim().isEmpty()) {
-                        initialStatus = "Pending (App Password Not Set)";
-                    } else {
-                        initialStatus = "No Parent Email Registered";
-                    }
+                    boolean canSendEmail = (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty());
+                    boolean canSendSms = (!pPhone.isEmpty() && !smsProvider.isEmpty() && !"none".equalsIgnoreCase(smsProvider) && !smsApiKey.isEmpty());
+
+                    String initEmailStatus = canSendEmail ? "Sending via Gmail SMTP..." : ((smtpPass == null || smtpPass.trim().isEmpty()) ? "Pending (App Password Not Set)" : "No Parent Email Registered");
+                    String initSmsStatus = canSendSms ? ("Sending SMS via " + smsProvider.toUpperCase() + "...") : (pPhone.isEmpty() ? "No Parent Phone Registered" : ("WhatsApp Alert Ready (" + pPhone + ")"));
+                    String initialStatus = canSendEmail ? initEmailStatus : (canSendSms ? initSmsStatus : initEmailStatus);
 
                     // Save dispatch record in DB
                     psNotif.setInt(1, id);
@@ -219,6 +260,8 @@
                     psNotif.setString(12, mailSubject);
                     psNotif.setString(13, mailBody);
                     psNotif.setString(14, initialStatus);
+                    psNotif.setString(15, initEmailStatus);
+                    psNotif.setString(16, initSmsStatus);
                     psNotif.executeUpdate();
 
                     ResultSet rsNotifKey = psNotif.getGeneratedKeys();
@@ -237,11 +280,16 @@
                     alert.put("language", pLang);
                     alert.put("email_subject", mailSubject);
                     alert.put("message_body", mailBody);
+                    alert.put("sms_body", smsBody);
                     alert.put("status", initialStatus);
+                    alert.put("email_status", initEmailStatus);
+                    alert.put("sms_status", initSmsStatus);
                     dispatchedAlerts.add(alert);
 
-                    // Real Live Email Dispatch via Gmail SMTP in parallel worker thread
-                    if (pEmail != null && pEmail.contains("@") && smtpPass != null && !smtpPass.trim().isEmpty() && generatedNotifId > 0) {
+                    // Real Live Dual-Channel Dispatch (Email via Gmail SMTP + Phone/SMS via Gateway) in parallel worker thread
+                    if ((canSendEmail || canSendSms) && generatedNotifId > 0) {
+                        final boolean fDoEmail = canSendEmail;
+                        final boolean fDoSms = canSendSms;
                         final String fHost = smtpHost;
                         final String fPort = smtpPort;
                         final String fUser = smtpUser;
@@ -250,21 +298,47 @@
                         final String fTo = pEmail;
                         final String fSub = mailSubject;
                         final String fBody = mailBody;
+                        final String fSmsProv = smsProvider;
+                        final String fSmsKey = smsApiKey;
+                        final String fSmsSender = smsSenderId;
+                        final String fPhone = pPhone;
+                        final String fSmsBody = smsBody;
+                        final String fInitEmail = initEmailStatus;
+                        final String fInitSms = initSmsStatus;
                         final int fNotifId = generatedNotifId;
 
-                        Thread mailThread = new Thread(new Runnable() {
+                        Thread dispatchThread = new Thread(new Runnable() {
                             public void run() {
-                                String finalStatus = "Failed: Unknown error";
-                                try {
-                                    String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
-                                    finalStatus = "SUCCESS".equals(res) ? ("Delivered to " + fTo) : ("Failed: " + res);
-                                } catch (Throwable t) {
-                                    finalStatus = "Failed: " + t.getMessage();
+                                String finalEmailStatus = fInitEmail;
+                                String finalSmsStatus = fInitSms;
+                                if (fDoEmail) {
+                                    try {
+                                        String res = MailService.sendEmail(fHost, fPort, fUser, fPass, fFrom, fTo, fSub, fBody);
+                                        finalEmailStatus = "SUCCESS".equals(res) ? ("Delivered to " + fTo) : ("Failed: " + res);
+                                    } catch (Throwable t) {
+                                        finalEmailStatus = "Failed: " + t.getMessage();
+                                    }
+                                    if (finalEmailStatus.length() > 250) {
+                                        finalEmailStatus = finalEmailStatus.substring(0, 247) + "...";
+                                    }
                                 }
-                                if (finalStatus.length() > 250) {
-                                    finalStatus = finalStatus.substring(0, 247) + "...";
+                                if (fDoSms) {
+                                    try {
+                                        String resSms = SmsService.sendSms(fSmsProv, fSmsKey, fSmsSender, fPhone, fSmsBody);
+                                        finalSmsStatus = "SUCCESS".equals(resSms) ? ("SMS Delivered to " + fPhone) : ("SMS Failed: " + resSms);
+                                    } catch (Throwable t) {
+                                        finalSmsStatus = "SMS Failed: " + t.getMessage();
+                                    }
+                                    if (finalSmsStatus.length() > 250) {
+                                        finalSmsStatus = finalSmsStatus.substring(0, 247) + "...";
+                                    }
                                 }
-                                alert.put("status", finalStatus);
+
+                                String combinedStatus = fDoEmail ? finalEmailStatus : finalSmsStatus;
+                                alert.put("email_status", finalEmailStatus);
+                                alert.put("sms_status", finalSmsStatus);
+                                alert.put("status", combinedStatus);
+
                                 try {
                                     String dbURL = System.getenv("DB_URL");
                                     String dbU = System.getenv("DB_USER");
@@ -275,9 +349,11 @@
 
                                     Class.forName("com.mysql.cj.jdbc.Driver");
                                     try (Connection cAsync = DriverManager.getConnection(dbURL, dbU, dbP);
-                                         PreparedStatement psUpd = cAsync.prepareStatement("UPDATE parent_notifications SET status=? WHERE id=?")) {
-                                        psUpd.setString(1, finalStatus);
-                                        psUpd.setInt(2, fNotifId);
+                                         PreparedStatement psUpd = cAsync.prepareStatement("UPDATE parent_notifications SET status=?, email_status=?, sms_status=? WHERE id=?")) {
+                                        psUpd.setString(1, combinedStatus);
+                                        psUpd.setString(2, finalEmailStatus);
+                                        psUpd.setString(3, finalSmsStatus);
+                                        psUpd.setInt(4, fNotifId);
                                         psUpd.executeUpdate();
                                     }
                                 } catch (Exception ex) {
@@ -285,8 +361,8 @@
                                 }
                             }
                         });
-                        mailThread.start();
-                        mailThreads.add(mailThread);
+                        dispatchThread.start();
+                        mailThreads.add(dispatchThread);
                     }
                 }
             }
@@ -378,12 +454,23 @@
             </div>
         </a>
 
+        <nav>
+            <ul class="nav-menu">
+                <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Dashboard</a></li>
+                <li><a href="ai_attendance.jsp" class="nav-link"><i class="fa-solid fa-camera"></i> AI Attendance</a></li>
+                <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registration</a></li>
+                <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Students</a></li>
+                <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
+                <li><a href="teacher_report.jsp" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+            </ul>
+        </nav>
+
         <div class="nav-user">
             <div class="user-badge">
                 <div class="user-avatar"><%= username.substring(0, 1).toUpperCase() %></div>
                 <span><%= username %></span>
             </div>
-            <a href="<%= "principal".equalsIgnoreCase(role) ? "principal_panel.jsp" : "teacher_home.jsp" %>" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <a href="logout.jsp" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
     </header>
 
@@ -433,8 +520,15 @@
                         <i class="fa-solid fa-envelope-circle-check" style="color:var(--success);"></i> <strong>Auto Parent Alerts:</strong> Enabled (Multi-Language)
                     </p>
                 </div>
-                <div>
-                    <a href="teacher_home.jsp" class="btn btn-outline" style="background:#ffffff;">
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:0.45rem;">
+                        <label for="manualFormatSwitch" style="font-size:0.78rem; font-weight:700; color:#1e3a8a; margin:0;">Format:</label>
+                        <select id="manualFormatSwitch" class="form-control" style="width:auto; min-width:210px; height:38px; padding:0.3rem 0.65rem; font-size:0.84rem; font-weight:700; background:#ffffff; color:#1e3a8a; border-color:#93c5fd;" onchange="if(this.value==='AI_FACE') location.href='ai_attendance.jsp?date=<%= java.net.URLEncoder.encode(date, "UTF-8") %>&subject=<%= java.net.URLEncoder.encode(subject, "UTF-8") %>&division=<%= java.net.URLEncoder.encode(division, "UTF-8") %>';">
+                            <option value="MANUAL" selected>Manual Roll Call (Active)</option>
+                            <option value="AI_FACE">Switch to AI Face Recognition</option>
+                        </select>
+                    </div>
+                    <a href="teacher_home.jsp" class="btn btn-outline" style="background:#ffffff; height:38px; display:inline-flex; align-items:center;">
                         <i class="fa-solid fa-arrow-left"></i> Change Subject / Date
                     </a>
                 </div>
@@ -475,18 +569,36 @@
                                         Parent: <%= al.get("parent_name") %> (<%= al.get("parent_phone") %>) &bull; <%= al.get("parent_email") %>
                                     </div>
                                     <%
-                                        String alStatus = al.get("status") != null ? al.get("status") : "Queued";
-                                        boolean isDeliv = alStatus.startsWith("Delivered");
-                                        boolean isFail = alStatus.startsWith("Failed");
+                                        String alEmailSt = al.get("email_status") != null ? al.get("email_status") : "Queued";
+                                        boolean emDeliv = alEmailSt.startsWith("Delivered");
+                                        boolean emFail = alEmailSt.startsWith("Failed");
+
+                                        String alSmsSt = al.get("sms_status") != null ? al.get("sms_status") : "Queued";
+                                        boolean smDeliv = alSmsSt.startsWith("SMS Delivered");
+                                        boolean smFail = alSmsSt.startsWith("SMS Failed");
+
+                                        String rawPh = al.get("parent_phone") != null ? al.get("parent_phone").replaceAll("[^0-9]", "") : "";
+                                        if (rawPh.length() == 10) rawPh = "91" + rawPh;
+                                        else if (rawPh.startsWith("0") && rawPh.length() == 11) rawPh = "91" + rawPh.substring(1);
+                                        String waText = java.net.URLEncoder.encode(al.get("sms_body") != null ? al.get("sms_body") : "", "UTF-8");
                                     %>
-                                    <div style="margin-top:0.35rem; font-size:0.74rem; font-weight:700; color:<%= isDeliv ? "#059669" : (isFail ? "#dc2626" : "#d97706") %>;">
-                                        <i class="fa-solid <%= isDeliv ? "fa-circle-check" : (isFail ? "fa-circle-exclamation" : "fa-clock") %>"></i>
-                                        <%= alStatus %>
+                                    <div style="margin-top:0.4rem; display:flex; flex-direction:column; gap:0.2rem; font-size:0.73rem; font-weight:700;">
+                                        <div style="color:<%= emDeliv ? "#059669" : (emFail ? "#dc2626" : "#d97706") %>;">
+                                            <i class="fa-solid fa-envelope"></i> Email: <%= alEmailSt %>
+                                        </div>
+                                        <div style="color:<%= smDeliv ? "#059669" : (smFail ? "#dc2626" : "#0369a1") %>;">
+                                            <i class="fa-solid fa-mobile-screen-button"></i> Phone / SMS: <%= alSmsSt %>
+                                        </div>
                                     </div>
-                                    <div style="margin-top:0.45rem;">
+                                    <div style="margin-top:0.5rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
                                         <button type="button" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.2rem 0.5rem;" onclick="viewAlert(<%= i %>)">
-                                            <i class="fa-regular fa-envelope"></i> Preview Message
+                                            <i class="fa-regular fa-envelope"></i> Preview Notice
                                         </button>
+                                        <% if (!rawPh.isEmpty()) { %>
+                                            <a href="https://wa.me/<%= rawPh %>?text=<%= waText %>" target="_blank" class="btn btn-sm" style="font-size:0.72rem; padding:0.2rem 0.55rem; background:#dcfce7; color:#15803d; border:1px solid #86efac; text-decoration:none; border-radius:6px; font-weight:700;">
+                                                <i class="fa-brands fa-whatsapp"></i> Send WhatsApp
+                                            </a>
+                                        <% } %>
                                     </div>
                                 </div>
                             <% } %>
@@ -552,6 +664,7 @@
             <input type="hidden" name="date" value="<%= date %>">
             <input type="hidden" name="subject" value="<%= subject %>">
             <input type="hidden" name="division" value="<%= division %>">
+            <input type="hidden" name="capture_mode" value="Manual">
 
             <div class="card">
                 <div class="card-header">
@@ -573,7 +686,7 @@
                             <%
                                 int totalStudents = 0;
                                 try {
-                                    String sql = "SELECT s.id, s.roll_no, s.name, s.division, s.parent_name, s.parent_phone, s.preferred_language, a.status " +
+                                    String sql = "SELECT s.id, s.roll_no, s.name, s.division, s.parent_name, s.parent_phone, s.preferred_language, a.status, a.marking_method " +
                                                  "FROM students s " +
                                                  "LEFT JOIN attendance a ON s.id = a.student_id AND a.date = ? AND a.subject = ? " +
                                                  "WHERE s.division = ? AND s.department = ? " +
@@ -594,6 +707,7 @@
                                         String pName = rs.getString("parent_name");
                                         String pPhone = rs.getString("parent_phone");
                                         String pLang = rs.getString("preferred_language") != null ? rs.getString("preferred_language") : "English";
+                                        String markMethod = rs.getString("marking_method");
 
                                         String status = rs.getString("status");
                                         if (status == null || status.trim().isEmpty()) {
@@ -611,7 +725,12 @@
                                         <div class="student-avatar"><%= initials %></div>
                                         <div>
                                             <strong style="font-size:0.95rem; color:var(--text-main);"><%= name %></strong>
-                                            <div style="font-size:0.75rem; color:var(--text-muted);">Div <%= div %></div>
+                                            <div style="font-size:0.75rem; color:var(--text-muted);">
+                                                Div <%= div %>
+                                                <% if ("FACE".equalsIgnoreCase(markMethod)) { %>
+                                                    &nbsp;<span class="badge badge-info" style="font-size:0.65rem;">AI Face Marked</span>
+                                                <% } %>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>

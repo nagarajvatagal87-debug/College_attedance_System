@@ -14,12 +14,15 @@ if (request.getParameter("login") != null) {
         if (con == null) {
             message = "Database service unavailable. Please check database connection.";
         } else {
-            String sql = "SELECT id, username, role, full_name, department, is_super_admin FROM users WHERE username=? AND password=?";
+            String sql = "SELECT id, username, role, full_name, department, is_super_admin, COALESCE(is_active, 1) AS is_active FROM users WHERE username=? AND password=?";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setString(1, username);
                 ps.setString(2, password);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
+                        if (rs.getInt("is_active") == 0) {
+                            message = "Account is deactivated by your HOD/Administrator. Contact your department office.";
+                        } else {
                         String role = rs.getString("role");
                         int userId = rs.getInt("id");
                         String fullName = rs.getString("full_name");
@@ -41,6 +44,7 @@ if (request.getParameter("login") != null) {
                             response.sendRedirect("teacher_home.jsp");
                         }
                         return;
+                        }
                     } else {
                         message = "Invalid username or password. Please verify credentials.";
                     }

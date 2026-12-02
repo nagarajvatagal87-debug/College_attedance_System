@@ -47,12 +47,26 @@
                 String instName = request.getParameter("institution_name") != null ? request.getParameter("institution_name").trim() : "College Attendance ERP";
                 String admName = request.getParameter("admin_name") != null ? request.getParameter("admin_name").trim() : "Head of Department";
                 String admRole = request.getParameter("admin_role") != null ? request.getParameter("admin_role").trim() : "HOD & Principal";
+                String minPct = request.getParameter("min_attendance_pct") != null ? request.getParameter("min_attendance_pct").trim() : "75";
                 PreparedStatement psUpd = con.prepareStatement("INSERT INTO college_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)");
                 psUpd.setString(1, "institution_name"); psUpd.setString(2, instName); psUpd.executeUpdate();
                 psUpd.setString(1, "admin_name"); psUpd.setString(2, admName); psUpd.executeUpdate();
                 psUpd.setString(1, "admin_role"); psUpd.setString(2, admRole); psUpd.executeUpdate();
+                psUpd.setString(1, "min_attendance_pct"); psUpd.setString(2, minPct); psUpd.executeUpdate();
                 psUpd.close();
-                successMsg = "College & Administration settings updated successfully!";
+                successMsg = "College & Attendance Threshold settings updated successfully!";
+
+            } else if ("toggle_faculty_active".equals(action)) {
+                int fid = Integer.parseInt(request.getParameter("faculty_id"));
+                PreparedStatement psT = isSuperAdmin
+                    ? con.prepareStatement("UPDATE users SET is_active = 1 - COALESCE(is_active, 1) WHERE id=? AND role='teacher'")
+                    : con.prepareStatement("UPDATE users SET is_active = 1 - COALESCE(is_active, 1) WHERE id=? AND role='teacher' AND department=?");
+                psT.setInt(1, fid);
+                if (!isSuperAdmin) psT.setString(2, loggedInDept);
+                int chg = psT.executeUpdate();
+                psT.close();
+                if (chg > 0) successMsg = "Faculty account activation status updated.";
+                else errorMsg = "Unable to update faculty status (check department permission).";
 
             } else if ("add_dept".equals(action) && isSuperAdmin) {
                 String dCode = request.getParameter("dept_code").trim().toUpperCase();
@@ -309,6 +323,7 @@
     String adminFullName = hodDisplayName;
     String deptName = loggedInDept;
     String adminRole = isSuperAdmin ? "Dean & Principal" : ("HOD • " + loggedInDept);
+    double minAttendancePct = 75.0;
 
     String today;
     String selectedDateParam = request.getParameter("date");
@@ -336,6 +351,7 @@
     List<String> deptsList = new ArrayList<>();
     List<Map<String, String>> facultyRoster = new ArrayList<>();
     int totalStudents = 0, totalFaculty = 0, totalSubjects = 0, totalDepartments = 0;
+    int faceRegisteredCount = 0, aiSessionsTotal = 0, aiRecognitionAttempts = 0, aiRecognitionFailures = 0;
 
     try {
         if (con != null) {
@@ -346,6 +362,7 @@
                 String v = rsSet.getString("setting_value");
                 if (v == null) continue;
                 if ("institution_name".equals(k)) institutionName = v;
+                if ("min_attendance_pct".equals(k)) { try { minAttendancePct = Double.parseDouble(v.trim()); } catch (Exception ignored) {} }
                 if (isSuperAdmin && "admin_name".equals(k)) adminFullName = v;
                 if (isSuperAdmin && "department_name".equals(k)) deptName = v;
                 if (isSuperAdmin && "admin_role".equals(k)) adminRole = v;
@@ -388,6 +405,26 @@
             ResultSet rs3 = psSubCnt.executeQuery();
             if (rs3.next()) totalSubjects = rs3.getInt(1);
             rs3.close(); psSubCnt.close();
+
+            PreparedStatement psFaceCnt = "ALL".equalsIgnoreCase(selectedDept)
+                ? con.prepareStatement("SELECT COUNT(*) FROM student_face_data f JOIN students s ON f.student_id=s.id WHERE f.is_active=1")
+                : con.prepareStatement("SELECT COUNT(*) FROM student_face_data f JOIN students s ON f.student_id=s.id WHERE f.is_active=1 AND s.department=?");
+            if (!"ALL".equalsIgnoreCase(selectedDept)) psFaceCnt.setString(1, selectedDept);
+            ResultSet rsFaceCnt = psFaceCnt.executeQuery();
+            if (rsFaceCnt.next()) faceRegisteredCount = rsFaceCnt.getInt(1);
+            rsFaceCnt.close(); psFaceCnt.close();
+
+            PreparedStatement psAiSess = "ALL".equalsIgnoreCase(selectedDept)
+                ? con.prepareStatement("SELECT COUNT(*) AS sc, COALESCE(SUM(recognition_attempts),0) AS att, COALESCE(SUM(recognition_failures),0) AS fail FROM attendance_sessions")
+                : con.prepareStatement("SELECT COUNT(*) AS sc, COALESCE(SUM(recognition_attempts),0) AS att, COALESCE(SUM(recognition_failures),0) AS fail FROM attendance_sessions WHERE department=?");
+            if (!"ALL".equalsIgnoreCase(selectedDept)) psAiSess.setString(1, selectedDept);
+            ResultSet rsAiSess = psAiSess.executeQuery();
+            if (rsAiSess.next()) {
+                aiSessionsTotal = rsAiSess.getInt("sc");
+                aiRecognitionAttempts = rsAiSess.getInt("att");
+                aiRecognitionFailures = rsAiSess.getInt("fail");
+            }
+            rsAiSess.close(); psAiSess.close();
 
             PreparedStatement psAllFac = isSuperAdmin
                 ? con.prepareStatement("SELECT id, username, full_name, department, email FROM users WHERE role='teacher' ORDER BY full_name")
@@ -439,6 +476,7 @@
             <ul class="nav-menu">
                 <li><a href="principal_panel.jsp" class="nav-link active"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
                 <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registry</a></li>
                 <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-users"></i> Students</a></li>
                 <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
                 <li><a href="teacher_report.jsp" class="nav-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
@@ -583,6 +621,34 @@
             </div>
         </div>
 
+        <!-- AI Biometric Face Recognition Readiness & Session Telemetry -->
+        <div class="card" style="margin-bottom:1.5rem; border:1.5px solid #bfdbfe; background:#f8fafc;">
+            <div class="card-header" style="background:#eff6ff; border-bottom:1px solid #bfdbfe; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <h2 style="margin:0; color:#1e3a8a;"><i class="fa-solid fa-robot" style="color:var(--primary);"></i> AI Biometric Face Recognition Telemetry</h2>
+                <a href="face_registration.jsp?dept=<%= java.net.URLEncoder.encode(selectedDept.equals("ALL") ? loggedInDept : selectedDept, "UTF-8") %>" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-id-card-clip"></i> Open Face Registration Registry
+                </a>
+            </div>
+            <div class="card-body" style="padding:1rem 1.5rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:1rem;">
+                <div>
+                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Faces Registered</div>
+                    <div style="font-size:1.35rem; font-weight:800; color:#059669;"><%= faceRegisteredCount %> / <%= totalStudents %></div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Pending Registration</div>
+                    <div style="font-size:1.35rem; font-weight:800; color:#d97706;"><%= Math.max(0, totalStudents - faceRegisteredCount) %></div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">AI Sessions Conducted</div>
+                    <div style="font-size:1.35rem; font-weight:800; color:#2563eb;"><%= aiSessionsTotal %></div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Scan Attempts / Rejects</div>
+                    <div style="font-size:1.35rem; font-weight:800; color:#475569;"><%= aiRecognitionAttempts %> <span style="font-size:0.9rem; color:#dc2626;">(<%= aiRecognitionFailures %> fail)</span></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Monthly Attendance Trend Chart -->
         <div class="card">
             <div class="card-header" style="background:#faf5ff; border-bottom:1px solid #e9d5ff;">
@@ -668,7 +734,7 @@
                     <tbody>
                         <%
                             try {
-                                String facDirSql = "SELECT u.id, u.username, u.full_name, u.department, u.email, " +
+                                String facDirSql = "SELECT u.id, u.username, u.full_name, u.department, u.email, COALESCE(u.is_active, 1) AS is_active, " +
                                     "(SELECT GROUP_CONCAT(s.subject_name ORDER BY s.subject_name SEPARATOR ', ') FROM subjects s WHERE s.faculty_username=u.username) AS courses, " +
                                     "(SELECT COUNT(*) FROM faculty_attendance fa WHERE fa.faculty_id=u.id) AS fa_tot, " +
                                     "(SELECT SUM(CASE WHEN fa.status IN ('P','OD') THEN 1 ELSE 0 END) FROM faculty_attendance fa WHERE fa.faculty_id=u.id) AS fa_pres " +
@@ -687,13 +753,15 @@
                                     String fdp = rsFD.getString("department") != null ? rsFD.getString("department") : "General";
                                     String fem = rsFD.getString("email") != null ? rsFD.getString("email") : "";
                                     String fcr = rsFD.getString("courses");
+                                    boolean fActive = rsFD.getInt("is_active") == 1;
                                     int ftot = rsFD.getInt("fa_tot");
                                     int fpres = rsFD.getInt("fa_pres");
                                     double fpct = ftot > 0 ? (fpres * 100.0 / ftot) : 0.0;
                         %>
-                        <tr>
+                        <tr style="<%= !fActive ? "opacity:0.65; background:#fef2f2;" : "" %>">
                             <td>
                                 <strong><%= ffn %></strong>
+                                <span class="badge <%= fActive ? "badge-present" : "badge-absent" %>" style="font-size:0.66rem; margin-left:0.35rem;"><%= fActive ? "Active" : "Deactivated" %></span>
                                 <div style="font-size:0.75rem; color:var(--text-muted);">Username: <code><%= fun %></code></div>
                             </td>
                             <td><%= fdp %></td>
@@ -720,6 +788,13 @@
                                 <% } %>
                             </td>
                             <td style="text-align:right; white-space:nowrap;">
+                                <form method="post" style="display:inline;">
+                                    <input type="hidden" name="action" value="toggle_faculty_active">
+                                    <input type="hidden" name="faculty_id" value="<%= fid %>">
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:<%= fActive ? "#d97706" : "#059669" %>;" title="<%= fActive ? "Deactivate Login" : "Reactivate Login" %>">
+                                        <i class="fa-solid <%= fActive ? "fa-user-lock" : "fa-user-check" %>"></i>
+                                    </button>
+                                </form>
                                 <button type="button" class="btn btn-outline btn-sm"
                                     onclick="openEditFacultyModal(<%= fid %>, '<%= ffn.replace("'", "\\'") %>', '<%= fem.replace("'", "\\'") %>', '<%= fdp.replace("'", "\\'") %>')" title="Edit Faculty">
                                     <i class="fa-solid fa-pen-to-square"></i>
@@ -761,7 +836,8 @@
                             <th>Course / Subject</th>
                             <th>Department</th>
                             <th>Assigned Faculty</th>
-                            <th>Today's Attendance</th>
+                            <th>Total Students</th>
+                            <th>Attendance on <%= today %> (Present / Absent)</th>
                             <th style="text-align:right; width:170px;">Actions</th>
                         </tr>
                     </thead>
@@ -783,8 +859,16 @@
                                     String fUser = subRS.getString("faculty_username") != null ? subRS.getString("faculty_username") : "";
                                     String cDept = subRS.getString("department") != null ? subRS.getString("department") : "General";
 
+                                    int deptEnrolled = 0;
+                                    try (PreparedStatement psEnr = con.prepareStatement("SELECT COUNT(*) FROM students WHERE department=?")) {
+                                        psEnr.setString(1, cDept);
+                                        try (ResultSet rsEnr = psEnr.executeQuery()) {
+                                            if (rsEnr.next()) deptEnrolled = rsEnr.getInt(1);
+                                        }
+                                    }
+
                                     PreparedStatement curPS = con.prepareStatement(
-                                        "SELECT COUNT(*) AS total, SUM(status='P') AS present, SUM(status='A') AS absent FROM attendance WHERE date=? AND subject=?");
+                                        "SELECT COUNT(*) AS total, SUM(CASE WHEN status='P' THEN 1 ELSE 0 END) AS present, SUM(CASE WHEN status='A' THEN 1 ELSE 0 END) AS absent FROM attendance WHERE date=? AND subject=?");
                                     curPS.setString(1, today);
                                     curPS.setString(2, sub);
                                     ResultSet curRS = curPS.executeQuery();
@@ -792,6 +876,20 @@
                                     if (curRS.next()) { tot = curRS.getInt("total"); pres = curRS.getInt("present"); abs = curRS.getInt("absent"); }
                                     curRS.close(); curPS.close();
                                     double pct = (tot > 0) ? (pres * 100.0 / tot) : 0.0;
+
+                                    List<String> dayAbsentees = new ArrayList<>();
+                                    if (abs > 0) {
+                                        try (PreparedStatement psAbNames = con.prepareStatement(
+                                                "SELECT s.roll_no, s.name, s.division FROM attendance a JOIN students s ON a.student_id=s.id WHERE a.date=? AND a.subject=? AND a.status='A' ORDER BY s.division, s.roll_no")) {
+                                            psAbNames.setString(1, today);
+                                            psAbNames.setString(2, sub);
+                                            try (ResultSet rsAbN = psAbNames.executeQuery()) {
+                                                while (rsAbN.next()) {
+                                                    dayAbsentees.add("#" + rsAbN.getInt("roll_no") + " " + rsAbN.getString("name") + " (Div " + rsAbN.getString("division") + ")");
+                                                }
+                                            }
+                                        }
+                                    }
                         %>
                         <tr>
                             <td><strong><%= sub %></strong></td>
@@ -803,10 +901,26 @@
                                 </span>
                             </td>
                             <td>
+                                <span class="badge badge-info" style="font-weight:700;"><%= tot > 0 ? tot : deptEnrolled %> Total</span>
+                                <% if (tot > 0 && deptEnrolled != tot) { %>
+                                    <div style="font-size:0.72rem; color:#64748b; margin-top:0.2rem;"><%= deptEnrolled %> Enrolled in Dept</div>
+                                <% } %>
+                            </td>
+                            <td>
                                 <% if (tot > 0) { %>
-                                    <span class="badge badge-present"><%= pres %> P</span>
-                                    <span class="badge badge-absent"><%= abs %> A</span>
-                                    <strong style="margin-left:0.35rem; color:<%= pct >= 75.0 ? "var(--success)" : "var(--danger)" %>;"><%= String.format("%.1f", pct) %>%</strong>
+                                    <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                                        <span class="badge badge-present"><%= pres %> Present</span>
+                                        <span class="badge badge-absent"><%= abs %> Absent</span>
+                                        <strong style="margin-left:0.2rem; color:<%= pct >= minAttendancePct ? "var(--success)" : "var(--danger)" %>;"><%= String.format("%.1f", pct) %>%</strong>
+                                    </div>
+                                    <% if (!dayAbsentees.isEmpty()) { %>
+                                        <details style="margin-top:0.35rem; font-size:0.76rem; color:#991b1b;">
+                                            <summary style="cursor:pointer; font-weight:700;">View <%= abs %> Absent Student(s)</summary>
+                                            <div style="margin-top:0.25rem; background:#fff1f2; border:1px solid #fecdd3; border-radius:6px; padding:0.35rem 0.55rem; color:#7f1d1d;">
+                                                <%= String.join(", ", dayAbsentees) %>
+                                            </div>
+                                        </details>
+                                    <% } %>
                                 <% } else { %>
                                     <span style="color:var(--text-muted); font-size:0.82rem;">Not taken on <%= today %></span>
                                 <% } %>
@@ -833,7 +947,7 @@
                                 subRS.close(); subPS.close();
                                 if (!hasSubs) {
                         %>
-                        <tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No courses configured yet. Click "Add Course" to create one.</td></tr>
+                        <tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No courses configured yet. Click "Add Course" to create one.</td></tr>
                         <% } } catch (Exception e) {} %>
                     </tbody>
                 </table>
@@ -855,7 +969,7 @@
                             <th>Department & Division</th>
                             <th>Lectures Attended</th>
                             <th>Overall %</th>
-                            <th style="text-align:right;">75% Eligibility</th>
+                            <th style="text-align:right;"><%= String.format("%.0f", minAttendancePct) %>% Eligibility</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -884,7 +998,7 @@
                             <td><%= spres %> / <%= stot %> lectures</td>
                             <td>
                                 <% if (stot > 0) { %>
-                                    <strong style="color:<%= spct >= 75.0 ? "var(--success)" : "var(--danger)" %>;"><%= String.format("%.1f", spct) %>%</strong>
+                                    <strong style="color:<%= spct >= minAttendancePct ? "var(--success)" : "var(--danger)" %>;"><%= String.format("%.1f", spct) %>%</strong>
                                 <% } else { %>
                                     <span style="color:var(--text-muted);">No sessions yet</span>
                                 <% } %>
@@ -892,10 +1006,10 @@
                             <td style="text-align:right;">
                                 <% if (stot == 0) { %>
                                     <span class="badge badge-info">Pending</span>
-                                <% } else if (spct >= 75.0) { %>
+                                <% } else if (spct >= minAttendancePct) { %>
                                     <span class="badge badge-present"><i class="fa-solid fa-check"></i> Eligible</span>
                                 <% } else { %>
-                                    <span class="badge badge-absent"><i class="fa-solid fa-triangle-exclamation"></i> Shortage (&lt;75%)</span>
+                                    <span class="badge badge-absent"><i class="fa-solid fa-triangle-exclamation"></i> Shortage (&lt;<%= String.format("%.0f", minAttendancePct) %>%)</span>
                                 <% } %>
                             </td>
                         </tr>
@@ -1172,9 +1286,13 @@
                         <label>Principal / HOD Full Name</label>
                         <input type="text" name="admin_name" class="form-control" value="<%= adminFullName %>" required>
                     </div>
-                    <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-group">
                         <label>Designation / Role Title</label>
                         <input type="text" name="admin_role" class="form-control" value="<%= adminRole %>" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Minimum Attendance Eligibility Threshold (%)</label>
+                        <input type="number" name="min_attendance_pct" class="form-control" min="50" max="95" step="1" value="<%= String.format("%.0f", minAttendancePct) %>" required>
                     </div>
                 </div>
                 <div class="modal-footer">

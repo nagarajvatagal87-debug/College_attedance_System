@@ -83,9 +83,12 @@
                 <% if (isPrincipal) { %>
                     <li><a href="principal_panel.jsp" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
                     <li><a href="faculty_attendance.jsp" class="nav-link"><i class="fa-solid fa-user-check"></i> Faculty Attendance</a></li>
+                    <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registry</a></li>
                     <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-users"></i> Students</a></li>
                 <% } else { %>
-                    <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a></li>
+                    <li><a href="teacher_home.jsp" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Dashboard</a></li>
+                    <li><a href="ai_attendance.jsp" class="nav-link"><i class="fa-solid fa-camera"></i> AI Attendance</a></li>
+                    <li><a href="face_registration.jsp" class="nav-link"><i class="fa-solid fa-id-card-clip"></i> Face Registration</a></li>
                     <li><a href="manage_students.jsp" class="nav-link"><i class="fa-solid fa-user-graduate"></i> Manage Students</a></li>
                 <% } %>
                 <li><a href="parent_notifications.jsp" class="nav-link"><i class="fa-solid fa-envelope-open-text"></i> Parent Alerts</a></li>
@@ -438,6 +441,66 @@
             </div>
         </div>
         <% } %>
+
+        <!-- AI Attendance Session History Ledger -->
+        <div class="card" style="margin-top:1.5rem;">
+            <div class="card-header" style="background:#eff6ff; border-bottom:1px solid #bfdbfe;">
+                <h2 style="color:#1e3a8a;"><i class="fa-solid fa-camera" style="color:var(--primary);"></i> AI Face Attendance Sessions History</h2>
+                <span style="font-size:0.8rem; color:#475569; font-weight:600;">Track live/finalized sessions & recognition accuracy</span>
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Session #</th>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Dept / Sem / Div</th>
+                            <th>Faculty</th>
+                            <th>Present / Absent</th>
+                            <th>AI Scans (Fail)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <%
+                            boolean hasSess = false;
+                            try {
+                                String sSql = isPrincipal && "ALL".equalsIgnoreCase(selectedDept)
+                                    ? "SELECT * FROM attendance_sessions ORDER BY id DESC LIMIT 30"
+                                    : (isPrincipal
+                                        ? "SELECT * FROM attendance_sessions WHERE department=? ORDER BY id DESC LIMIT 30"
+                                        : "SELECT * FROM attendance_sessions WHERE faculty_username=? ORDER BY id DESC LIMIT 30");
+                                PreparedStatement psSL = con.prepareStatement(sSql);
+                                if (isPrincipal && !"ALL".equalsIgnoreCase(selectedDept)) psSL.setString(1, selectedDept);
+                                else if (!isPrincipal) psSL.setString(1, username);
+                                ResultSet rsSL = psSL.executeQuery();
+                                while (rsSL.next()) {
+                                    hasSess = true;
+                                    String sst = rsSL.getString("status");
+                        %>
+                        <tr>
+                            <td><strong>#<%= rsSL.getInt("id") %></strong></td>
+                            <td><%= rsSL.getDate("session_date") %></td>
+                            <td><strong><%= rsSL.getString("subject") %></strong></td>
+                            <td><%= rsSL.getString("department") %> &bull; <%= rsSL.getString("semester") %> &bull; Div <%= rsSL.getString("division") %></td>
+                            <td><%= rsSL.getString("faculty_name") != null ? rsSL.getString("faculty_name") : rsSL.getString("faculty_username") %></td>
+                            <td><span class="badge badge-present"><%= rsSL.getInt("present_count") %> P</span> <span class="badge badge-absent"><%= rsSL.getInt("absent_count") %> A</span></td>
+                            <td><%= rsSL.getInt("recognition_attempts") %> scans (<span style="color:#dc2626;"><%= rsSL.getInt("recognition_failures") %> fail</span>)</td>
+                            <td><span class="badge <%= "FINALIZED".equals(sst) ? "badge-present" : ("ACTIVE".equals(sst) ? "badge-info" : "badge-absent") %>"><%= sst %></span></td>
+                        </tr>
+                        <%
+                                }
+                                rsSL.close(); psSL.close();
+                            } catch (Exception e) {}
+                            if (!hasSess) {
+                        %>
+                        <tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No AI attendance sessions conducted yet.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
     </main>
 
