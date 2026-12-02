@@ -3,8 +3,8 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 
-AI_HOST = os.environ.get("AI_SERVICE_HOST", "127.0.0.1")
-AI_PORT = int(os.environ.get("AI_SERVICE_PORT", "5001"))
+AI_HOST = os.environ.get("AI_SERVICE_HOST", "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
+AI_PORT = int(os.environ.get("PORT", os.environ.get("AI_SERVICE_PORT", "5001")))
 
 # Shared-secret service auth between Java backend and Python AI microservice
 AI_API_KEY = os.environ.get("AI_SERVICE_API_KEY", "smartattend-internal-ai-key-2026")

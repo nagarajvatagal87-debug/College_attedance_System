@@ -1,12 +1,86 @@
 -- SmartAttend AI Face Recognition & Session Architecture Migration
--- Non-destructive migration: preserves all existing tables, relationships, and rows.
+-- Non-destructive & idempotent: works on both fresh cloud MySQL databases and existing instances.
 
-USE attendance_db;
+-- Ensure base multi-department & alert tables exist when bootstrapping a fresh cloud MySQL DB
+CREATE TABLE IF NOT EXISTS departments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dept_code VARCHAR(20) NOT NULL UNIQUE,
+    dept_name VARCHAR(120) NOT NULL UNIQUE,
+    hod_name VARCHAR(100) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 1. Extend existing students table with semester (safe conditional check via procedure)
+INSERT IGNORE INTO departments (dept_code, dept_name, hod_name) VALUES
+('MCA', 'Master of Computer Applications', 'Dr. Manjula Sanjay Koti');
+
+CREATE TABLE IF NOT EXISTS parent_notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NULL,
+    student_name VARCHAR(100) NULL,
+    roll_no INT NULL,
+    division VARCHAR(10) NULL,
+    department VARCHAR(100) NOT NULL DEFAULT 'Master of Computer Applications',
+    parent_name VARCHAR(100) NULL,
+    parent_email VARCHAR(100) NULL,
+    parent_phone VARCHAR(20) NULL,
+    language VARCHAR(20) DEFAULT 'English',
+    subject VARCHAR(100) NULL,
+    date DATE NULL,
+    email_subject VARCHAR(255) NULL,
+    message_body TEXT NULL,
+    channel VARCHAR(30) DEFAULT 'Email & SMS',
+    status VARCHAR(255) DEFAULT 'Dispatched',
+    email_status VARCHAR(255) DEFAULT 'Queued',
+    sms_status VARCHAR(255) DEFAULT 'Queued',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS faculty_attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    faculty_id INT NOT NULL,
+    faculty_username VARCHAR(50) NOT NULL,
+    faculty_name VARCHAR(100) NOT NULL,
+    department VARCHAR(100) DEFAULT 'Master of Computer Applications',
+    date DATE NOT NULL,
+    status ENUM('P','A','L','OD') DEFAULT 'P',
+    remarks VARCHAR(255) NULL,
+    marked_by VARCHAR(50) DEFAULT 'manjula',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_fac_date (faculty_id, date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS faculty_notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    faculty_id INT NOT NULL,
+    faculty_name VARCHAR(100) NOT NULL,
+    faculty_email VARCHAR(120) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    date DATE NOT NULL,
+    status_marked VARCHAR(10) NOT NULL,
+    remarks VARCHAR(255) NULL,
+    email_subject VARCHAR(255) NOT NULL,
+    message_body TEXT NOT NULL,
+    status VARCHAR(255) DEFAULT 'Queued',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure optional extended columns on students & users & attendance exist for fresh DBs
+SET @c_stu_dept = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'students' AND COLUMN_NAME = 'department');
+SET @s_stu_dept = IF(@c_stu_dept = 0, 'ALTER TABLE students ADD COLUMN parent_name VARCHAR(100) NULL, ADD COLUMN parent_email VARCHAR(100) NULL, ADD COLUMN parent_phone VARCHAR(20) NULL, ADD COLUMN preferred_language VARCHAR(20) DEFAULT ''English'', ADD COLUMN department VARCHAR(100) NOT NULL DEFAULT ''Master of Computer Applications'', ADD COLUMN face_photo LONGTEXT NULL, ADD COLUMN face_descriptor TEXT NULL', 'SELECT 1');
+PREPARE stmt FROM @s_stu_dept; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @c_usr_email = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'email');
+SET @s_usr_email = IF(@c_usr_email = 0, 'ALTER TABLE users ADD COLUMN email VARCHAR(120) NULL, ADD COLUMN is_super_admin TINYINT(1) NOT NULL DEFAULT 0', 'SELECT 1');
+PREPARE stmt FROM @s_usr_email; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @c_att_cap = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attendance' AND COLUMN_NAME = 'capture_mode');
+SET @s_att_cap = IF(@c_att_cap = 0, 'ALTER TABLE attendance ADD COLUMN capture_mode VARCHAR(30) NOT NULL DEFAULT ''Manual'', ADD COLUMN captured_photo LONGTEXT NULL', 'SELECT 1');
+PREPARE stmt FROM @s_att_cap; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- 1. Extend existing students table with semester (safe conditional check)
 SET @col_stu_sem = (
     SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = 'attendance_db' AND TABLE_NAME = 'students' AND COLUMN_NAME = 'semester'
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'students' AND COLUMN_NAME = 'semester'
 );
 SET @sql_stu_sem = IF(@col_stu_sem = 0,
     'ALTER TABLE students ADD COLUMN semester VARCHAR(20) NOT NULL DEFAULT ''Sem 1'' AFTER division',

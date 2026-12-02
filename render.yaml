@@ -1,0 +1,36 @@
+# Render.com Blueprint for SmartAttend (Java Tomcat Web App + Python OpenCV AI Service)
+# Connect an external MySQL 8 database (Aiven / Railway / Clever Cloud) and set DB_URL, DB_USER, DB_PASS in Render Dashboard.
+services:
+  - type: web
+    name: smartattend-ai
+    runtime: docker
+    dockerfilePath: ./attendance-system-main/python-ai-service/Dockerfile
+    dockerContext: ./attendance-system-main/python-ai-service
+    healthCheckPath: /health
+    envVars:
+      - key: AI_SERVICE_API_KEY
+        value: smartattend-internal-ai-key-2026
+      - key: AI_FERNET_KEY
+        generateValue: false
+        sync: false
+
+  - type: web
+    name: smartattend-web
+    runtime: docker
+    dockerfilePath: ./attendance-system-main/Dockerfile
+    dockerContext: ./attendance-system-main
+    healthCheckPath: /login.jsp
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: smartattend-ai
+          property: hostport
+      - key: AI_SERVICE_API_KEY
+        value: smartattend-internal-ai-key-2026

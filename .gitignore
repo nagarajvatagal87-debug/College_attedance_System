@@ -1,0 +1,11 @@
+# Ignore runtime logs, work/temp caches, compiled class files, and local secrets
+tomcat/apache-tomcat-9.0.98/logs/
+tomcat/apache-tomcat-9.0.98/work/
+tomcat/apache-tomcat-9.0.98/temp/
+**/WEB-INF/classes/
+**/*.class
+**/__pycache__/
+**/.embedding_fernet.key
+*cookie*.txt
+.DS_Store
+Thumbs.db

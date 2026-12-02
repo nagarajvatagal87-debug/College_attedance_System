@@ -31,9 +31,13 @@ public class AiClient {
 
     public static String resolveServiceUrl(String configuredUrl) {
         String envUrl = System.getenv("AI_SERVICE_URL");
-        if (envUrl != null && !envUrl.trim().isEmpty()) return envUrl.trim().replaceAll("/+$", "");
-        if (configuredUrl != null && !configuredUrl.trim().isEmpty()) return configuredUrl.trim().replaceAll("/+$", "");
-        return "http://127.0.0.1:5001";
+        String picked = (envUrl != null && !envUrl.trim().isEmpty())
+            ? envUrl.trim()
+            : ((configuredUrl != null && !configuredUrl.trim().isEmpty()) ? configuredUrl.trim() : "http://127.0.0.1:5001");
+        if (!picked.startsWith("http://") && !picked.startsWith("https://")) {
+            picked = "http://" + picked;
+        }
+        return picked.replaceAll("/+$", "");
     }
 
     public static AiResponse getHealth(String baseUrl) {
