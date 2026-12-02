@@ -3,6 +3,7 @@
 services:
   - type: web
     name: smartattend-ai
+    plan: free
     runtime: docker
     dockerfilePath: ./attendance-system-main/python-ai-service/Dockerfile
     dockerContext: ./attendance-system-main/python-ai-service
@@ -16,6 +17,7 @@ services:
 
   - type: web
     name: smartattend-web
+    plan: free
     runtime: docker
     dockerfilePath: ./attendance-system-main/Dockerfile
     dockerContext: ./attendance-system-main
